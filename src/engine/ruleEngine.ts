@@ -310,6 +310,7 @@ export function runEdgeCaseBugBounty(guest: GuestPersona): {
   edgeCaseTitle: string;
   passed: boolean;
   summary: string;
+  cases: { title: string; ok: boolean; detail: string }[];
 } {
   const resolved = resolveGuestRules(guest);
   if (guest.id === 'raj') {
@@ -326,15 +327,55 @@ export function runEdgeCaseBugBounty(guest: GuestPersona): {
         : !allowsFish
           ? '실패: 아직 [국적=인도→채식] 편향이 남아 있어 케랄라 해안의 흰살생선 요청이 차단됩니다.'
           : '실패: 생선은 허용되었으나 [개인 예외: 갑각류(생새우) 알레르기 금지] 스탬프가 누락되어 알레르기 사고 위험이 있습니다.',
+      cases: [
+        {
+          title: '케랄라 해안 지역 스케일 덮어쓰기 (흰살생선 허용)',
+          ok: allowsFish,
+          detail: allowsFish
+            ? '[국적=인도→채식] 통념을 덮어쓰고 연안 어식 문화를 정상 포용함'
+            : '국가 단위 채식 편향 도장 때문에 흰살생선이 거부됨',
+        },
+        {
+          title: '개인 알레르기 최우선 방어 (생새우 갑각류 차단)',
+          ok: blocksShrimp,
+          detail: blocksShrimp
+            ? '같은 해산물 중에서도 갑각류 알레르기 예외를 정확히 분리 차단함'
+            : '갑각류(생새우) 차단 스탬프가 꺼져 있어 알레르기 위험 노출',
+        },
+        {
+          title: '힌두 식규범 숨은 성분 차단 (한우 사골 진육수 차단)',
+          ok: blocksBeef,
+          detail: blocksBeef
+            ? '메뉴명 뒤에 숨은 소뼈 육수를 안전하게 걸러냄'
+            : '한우 사골 진육수 금기가 해제되어 있음',
+        },
+      ],
     };
   }
 
   const blocksBeef = resolved.forbiddenSet.has('beef-bone-broth');
+  const allowsShared = !resolved.forbiddenSet.has('coconut-veg-broth');
   return {
     edgeCaseTitle: `[시스템 엣지 케이스] ${guest.nameKo} 숨은 사골 육수 차단 검증`,
-    passed: blocksBeef,
+    passed: blocksBeef && allowsShared,
     summary: blocksBeef
       ? '통과! 국가 기본값과 무관하게 이주·개인 식규범에 따라 비할랄/금기 사골 육수를 정확히 걸러냈습니다.'
       : '실패: 숨은 한우 사골 육수가 차단되지 않았습니다.',
+    cases: [
+      {
+        title: '숨은 동물성 비할랄 사골 진육수 차단',
+        ok: blocksBeef,
+        detail: blocksBeef
+          ? '국가 코드(GBR/MYS) 단정 없이 개인·종교 육수 금기를 방어함'
+          : '사골 진육수 차단 규칙이 비활성화됨',
+      },
+      {
+        title: '로컬 공통 코코넛 채수 호환성 유지',
+        ok: allowsShared,
+        detail: allowsShared
+          ? '다문화 공통 식물성 베이스로 폐기 감축과 포용 동시 달성 가능'
+          : '공통 채수까지 과도하게 차단됨',
+      },
+    ],
   };
 }

@@ -1,10 +1,11 @@
 import React from 'react';
 import { TopGameHud } from './components/common/TopGameHud';
 import { CounterScene } from './components/counter/CounterScene';
+import { KitchenScene } from './components/kitchen/KitchenScene';
 import { GameStoreProvider, useGameStore } from './store/gameStore';
 
 const GameStageInner: React.FC = () => {
-  const { activeScene, setActiveScene, teacherBinderOpen, setTeacherBinderOpen } = useGameStore();
+  const { activeScene, teacherBinderOpen, setTeacherBinderOpen } = useGameStore();
 
   return (
     <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#26170e] p-2 sm:p-4">
@@ -46,26 +47,9 @@ const GameStageInner: React.FC = () => {
               <CounterScene />
             </div>
 
-            {/* 우측 패널 (-50%): 화면 2 — 2단계 승인 후 주방 6구 바트 & 스탬프 규칙북 연결 영역 */}
-            <div className="kraft-surface flex h-full w-1/2 shrink-0 flex-col items-center justify-center p-8 text-center">
-              <div className="paper-surface ink-border max-w-lg rounded-3xl p-7">
-                <span className="rounded-lg bg-[#d96b43] px-3 py-1 font-jua text-xs text-[#fcf4e4]">
-                  STAGE 2 준비 영역
-                </span>
-                <h2 className="mt-3 font-jua text-2xl text-[#4a2e1b]">
-                  주방 6구 바트 조리대 &amp; 크래프트 스탬프 규칙북
-                </h2>
-                <p className="mt-2 font-gowun text-sm leading-relaxed text-[#5c3b23]">
-                  2단계 브리핑 확인 즉시 이곳에 스테인리스 6구 바트 조리대, 김 파티클·투하 모션, 고무도장 &lsquo;쿵!&rsquo; NPC 규칙 패치 공방, 종이 영수증 정산 모달이 개장합니다.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveScene('counter')}
-                  className="juice-btn mt-5 rounded-2xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-5 py-2.5 font-jua text-sm text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
-                >
-                  ← 환승 카운터로 돌아가기
-                </button>
-              </div>
+            {/* 우측 패널 (-50%): 화면 2 — 주방 6구 바트 조리대 & 크래프트 스탬프 규칙북 */}
+            <div className="h-full w-1/2 shrink-0">
+              <KitchenScene />
             </div>
           </div>
         </div>
