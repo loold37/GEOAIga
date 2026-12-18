@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { INGREDIENTS, STOCK_PRESETS } from '../../data/seedData';
+import { INGREDIENTS } from '../../data/seedData';
+import { resolveGuestRules } from '../../engine/ruleEngine';
 import { useGameStore } from '../../store/gameStore';
 import type { IngredientId } from '../../types/game';
 import { CutoutImage } from '../common/CutoutImage';
-import { KraftStampRulebook } from './KraftStampRulebook';
 import { ReceiptModal } from './ReceiptModal';
 
 const INGREDIENT_SPRITES: Record<IngredientId, string> = {
@@ -18,8 +18,6 @@ const INGREDIENT_SPRITES: Record<IngredientId, string> = {
 export const KitchenScene: React.FC = () => {
   const {
     activeGuest,
-    selectedPresetId,
-    selectStockPreset,
     currentStock,
     bowlIngredients,
     toggleBowlIngredient,
@@ -29,21 +27,24 @@ export const KitchenScene: React.FC = () => {
     setSelectedFactCardId,
     serveCurrentBowl,
     setActiveScene,
+    setActiveMainTab,
   } = useGameStore();
 
   const [kitchenNotice, setKitchenNotice] = useState<string | null>(null);
   const [recentDroppedId, setRecentDroppedId] = useState<IngredientId | null>(null);
 
   const approvedFacts = geoFacts.filter((f) => f.status === 'approved');
+  const resolvedRules = resolveGuestRules(activeGuest);
+
   const hasBroth =
     bowlIngredients.includes('coconut-veg-broth') || bowlIngredients.includes('beef-bone-broth');
   const brothColor = bowlIngredients.includes('beef-bone-broth')
     ? 'radial-gradient(circle at 45% 40%, #d8a25e 0%, #9f642c 90%)'
     : bowlIngredients.includes('coconut-veg-broth')
-    ? bowlIngredients.includes('kerala-curry-spice')
-      ? 'radial-gradient(circle at 45% 40%, #f7d67b 0%, #df9d3c 90%)'
-      : 'radial-gradient(circle at 45% 40%, #fcf6e6 0%, #e5d6b5 90%)'
-    : null;
+      ? bowlIngredients.includes('kerala-curry-spice')
+        ? 'radial-gradient(circle at 45% 40%, #f7d67b 0%, #df9d3c 90%)'
+        : 'radial-gradient(circle at 45% 40%, #fcf6e6 0%, #e5d6b5 90%)'
+      : null;
 
   const handlePanClick = (id: IngredientId) => {
     const res = toggleBowlIngredient(id);
@@ -59,8 +60,8 @@ export const KitchenScene: React.FC = () => {
   const totalRemainingUnits = Object.values(currentStock).reduce((acc, n) => acc + n, 0);
 
   return (
-    <section className="relative flex h-full w-full overflow-hidden">
-      {/* 0층: 따뜻한 오픈 키친 일러스트 배경 */}
+    <section className="relative flex h-full w-full flex-col overflow-hidden p-5">
+      {/* 0층: 오픈 키친 일러스트 배경 */}
       <img
         src="/assets/bg-kitchen-station.webp"
         alt="환승 라운지 오픈 키친"
@@ -68,195 +69,184 @@ export const KitchenScene: React.FC = () => {
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2b180b]/20 via-transparent to-[#3a2010]/35" />
 
-      {/* 메인 좌우 레이아웃: 좌측 56% 조리 스테이션 / 우측 44% 크래프트 스탬프 규칙북 */}
-      <div className="relative z-10 grid h-full w-full grid-cols-12 gap-3.5 p-3.5">
-        {/* 좌측 7컬럼: 카운터 복귀 + 재고 프리셋 + 6구 스텐 바트 + 세라믹 그릇 & 황동 벨 */}
-        <div className="col-span-7 flex h-full flex-col justify-between gap-2.5">
-          {/* 상단 주문 전표 & 발주 프리셋 */}
-          <div className="paper-surface ink-border-sm flex items-center justify-between gap-2 rounded-2xl px-3 py-1.5">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveScene('counter')}
-                className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]"
-              >
-                ← 카운터
-              </button>
-              <span className="font-jua text-xs text-[#4a2e1b]">
-                {activeGuest.nameKo} · 잔여재고 {totalRemainingUnits}
-              </span>
-            </div>
+      {/* 상단 주문 전표 바 */}
+      <div className="paper-surface ink-border-sm relative z-10 mb-4 flex items-center justify-between rounded-2xl px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveScene('counter')}
+            className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-3.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]"
+          >
+            ← 카운터
+          </button>
+          <span className="font-jua text-sm text-[#4a2e1b]">
+            주문 손님: {activeGuest.nameKo} ({activeGuest.departureAirport})
+          </span>
+        </div>
 
-            <div className="flex items-center gap-1">
-              {STOCK_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => selectStockPreset(preset.id)}
-                  title={preset.ecoNote}
-                  className={`juice-btn rounded-lg border-2 border-[#4a2e1b] px-2 py-0.5 font-jua text-[11px] ${
-                    selectedPresetId === preset.id
-                      ? 'bg-[#3f7a70] text-[#fcf4e4]'
-                      : 'bg-[#fcf4e4] text-[#4a2e1b]'
-                  }`}
-                >
-                  {preset.name.replace(' 발주', '').replace(' 중심', '')}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {kitchenNotice && (
-            <div className="rounded-xl border-2 border-[#4a2e1b] bg-[#fde8e4] px-3 py-1 text-xs font-bold text-[#b93829]">
-              {kitchenNotice}
-            </div>
+        <div className="flex items-center gap-2.5">
+          {resolvedRules.hasActiveStereotypeBug && (
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('design')}
+              className="juice-btn rounded-xl border-2 border-[#b54926] bg-[#fde6df] px-3 py-1 font-jua text-xs text-[#b54926]"
+            >
+              AI 규칙 수정 필요 (설계 대시보드 ↗)
+            </button>
           )}
+          <span className="rounded-xl border border-[#4a2e1b]/40 bg-[#f6ead3] px-3 py-1 font-jua text-xs text-[#4a2e1b]">
+            잔여 신선재고 {totalRemainingUnits}단위
+          </span>
+        </div>
+      </div>
 
-          {/* 중앙 6구 스테인리스 바트 (불필요한 태그 텍스트 제거 · 그림 중심) */}
-          <div className="bain-marie-frame grid grid-cols-3 gap-2.5 rounded-[22px] p-3">
-            {INGREDIENTS.map((ing) => {
-              const inBowl = bowlIngredients.includes(ing.id);
-              const stockCount = currentStock[ing.id] ?? 0;
+      {kitchenNotice && (
+        <div className="relative z-10 mb-3 rounded-xl border-2 border-[#4a2e1b] bg-[#fde8e4] px-3.5 py-1.5 text-xs font-bold text-[#b93829]">
+          {kitchenNotice}
+        </div>
+      )}
 
-              return (
-                <button
-                  key={ing.id}
-                  type="button"
-                  onClick={() => handlePanClick(ing.id)}
-                  className={`bain-marie-well juice-btn group relative flex flex-col items-center justify-between rounded-2xl p-2 text-center transition ${
-                    inBowl
-                      ? 'ring-4 ring-[#5e8c52] brightness-105'
-                      : stockCount <= 0
+      {/* 순수 2D 조리 스테이지: 좌측 7칸 6구 스텐 바트 / 우측 5칸 세라믹 그릇 & 황동 벨 */}
+      <div className="relative z-10 grid flex-1 grid-cols-12 gap-5 overflow-hidden">
+        {/* 좌측 7칸: 큼직한 6구 스테인리스 바트 */}
+        <div className="bain-marie-frame col-span-7 grid grid-cols-3 gap-3.5 rounded-[26px] p-4">
+          {INGREDIENTS.map((ing) => {
+            const inBowl = bowlIngredients.includes(ing.id);
+            const stockCount = currentStock[ing.id] ?? 0;
+
+            return (
+              <button
+                key={ing.id}
+                type="button"
+                onClick={() => handlePanClick(ing.id)}
+                className={`bain-marie-well juice-btn group relative flex flex-col items-center justify-between rounded-2xl p-3 text-center transition ${
+                  inBowl
+                    ? 'ring-4 ring-[#5e8c52] brightness-105'
+                    : stockCount <= 0
                       ? 'opacity-55 grayscale-[0.4]'
                       : ''
+                }`}
+              >
+                <span
+                  className={`self-end rounded-full border border-[#4a2e1b] px-2 py-0.5 font-jua text-xs ${
+                    stockCount > 0 ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#fde8e4] text-[#b93829]'
                   }`}
                 >
-                  <span
-                    className={`self-end rounded-full border border-[#4a2e1b] px-1.5 py-0.2 font-jua text-[10px] ${
-                      stockCount > 0 ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#fde8e4] text-[#b93829]'
-                    }`}
-                  >
-                    ×{stockCount}
+                  ×{stockCount}
+                </span>
+
+                <div className="my-1 h-24 w-28 transition-transform group-hover:scale-110">
+                  <CutoutImage
+                    src={INGREDIENT_SPRITES[ing.id]}
+                    alt={ing.name}
+                    className="h-full w-full object-contain drop-shadow-[0_3px_3px_rgba(74,46,27,0.35)]"
+                  />
+                </div>
+
+                <span className="font-jua text-sm text-[#4a2e1b]">{ing.shortName}</span>
+
+                {inBowl && (
+                  <span className="animate-stamp-slam absolute top-2 left-2 rounded-lg border-2 border-[#2f6f3e] bg-[#e5f5e8] px-2 py-0.5 font-jua text-xs text-[#2f6f3e]">
+                    담김 ✓
                   </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-                  <div className="my-0.5 h-16 w-20 transition-transform group-hover:scale-110">
-                    <CutoutImage
-                      src={INGREDIENT_SPRITES[ing.id]}
-                      alt={ing.name}
-                      className="h-full w-full object-contain drop-shadow-[0_2px_2px_rgba(74,46,27,0.35)]"
-                    />
-                  </div>
-
-                  <span className="font-jua text-xs text-[#4a2e1b]">{ing.shortName}</span>
-
-                  {inBowl && (
-                    <span className="animate-stamp-slam absolute left-1.5 top-1.5 rounded-md border-2 border-[#2f6f3e] bg-[#e5f5e8] px-1.5 py-0.5 font-jua text-[10px] text-[#2f6f3e]">
-                      ✓
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+        {/* 우측 5칸: 원목 플레이팅 조리대 + 대형 세라믹 그릇 + 황동 서빙 벨 */}
+        <div className="wood-counter-surface ink-border col-span-5 flex flex-col items-center justify-between rounded-[26px] p-5">
+          <div className="flex w-full items-center justify-between">
+            <span className="paper-surface ink-border-sm rounded-xl px-3 py-1 font-jua text-xs text-[#4a2e1b]">
+              조리 그릇 ({bowlIngredients.length})
+            </span>
+            {bowlIngredients.length > 0 && (
+              <button
+                type="button"
+                onClick={clearBowl}
+                className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fde8e4] px-3 py-1 font-jua text-xs text-[#b93829]"
+              >
+                그릇 비우기
+              </button>
+            )}
           </div>
 
-          {/* 하단 원목 조리대: 그릇 + 지리 근거 + 황동 벨 */}
-          <div className="wood-counter-surface ink-border relative flex items-center justify-between gap-3 rounded-[22px] px-4 py-2">
-            <div className="flex items-center gap-3">
-              <div className="relative flex h-26 w-30 items-center justify-center">
-                {bowlIngredients.length > 0 && (
-                  <div className="pointer-events-none absolute -top-3 inset-x-0 z-20 flex justify-center gap-3">
-                    <span className="animate-steam-1 h-5 w-2 rounded-full bg-white/75 blur-[1px]" />
-                    <span className="animate-steam-2 h-6 w-2.5 rounded-full bg-white/80 blur-[1px]" />
-                    <span className="animate-steam-3 h-5 w-2 rounded-full bg-white/75 blur-[1px]" />
-                  </div>
-                )}
+          {/* 중앙 대형 세라믹 보울 */}
+          <div className="relative my-2 flex h-52 w-60 items-center justify-center">
+            {bowlIngredients.length > 0 && (
+              <div className="pointer-events-none absolute inset-x-0 -top-4 z-20 flex justify-center gap-4">
+                <span className="animate-steam-1 h-7 w-2.5 rounded-full bg-white/75 blur-[1px]" />
+                <span className="animate-steam-2 h-9 w-3 rounded-full bg-white/80 blur-[1px]" />
+                <span className="animate-steam-3 h-7 w-2.5 rounded-full bg-white/75 blur-[1px]" />
+              </div>
+            )}
 
-                <CutoutImage
-                  src="/assets/prop-ceramic-bowl.webp"
-                  alt="세라믹 조리 그릇"
-                  className="h-full w-full object-contain drop-shadow-[0_5px_0_rgba(45,25,10,0.4)]"
-                />
+            <CutoutImage
+              src="/assets/prop-ceramic-bowl.webp"
+              alt="세라믹 조리 그릇"
+              className="h-full w-full object-contain drop-shadow-[0_8px_0_rgba(45,25,10,0.42)]"
+            />
 
-                {hasBroth && brothColor && (
+            {hasBroth && brothColor && (
+              <div
+                className="pointer-events-none absolute top-[24%] h-[42%] w-[68%] rounded-full border border-[#4a2e1b]/30 transition-all duration-300"
+                style={{ background: brothColor }}
+              />
+            )}
+
+            <div className="pointer-events-none absolute top-[18%] flex h-[50%] w-[68%] flex-wrap items-center justify-center gap-1.5">
+              {bowlIngredients
+                .filter((id) => id !== 'coconut-veg-broth' && id !== 'beef-bone-broth')
+                .map((id) => (
                   <div
-                    className="pointer-events-none absolute top-[24%] h-[42%] w-[68%] rounded-full border border-[#4a2e1b]/30 transition-all duration-300"
-                    style={{ background: brothColor }}
-                  />
-                )}
-
-                <div className="pointer-events-none absolute top-[18%] flex h-[50%] w-[68%] flex-wrap items-center justify-center gap-0.5">
-                  {bowlIngredients
-                    .filter((id) => id !== 'coconut-veg-broth' && id !== 'beef-bone-broth')
-                    .map((id) => (
-                      <div
-                        key={id}
-                        className={`h-9 w-9 ${recentDroppedId === id ? 'animate-ing-drop' : ''}`}
-                      >
-                        <CutoutImage
-                          src={INGREDIENT_SPRITES[id]}
-                          alt={id}
-                          className="h-full w-full object-contain drop-shadow"
-                        />
-                      </div>
-                    ))}
-                </div>
-              </div>
-
-              <div className="w-[215px] space-y-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="rounded-md bg-[#fcf4e4] px-2 py-0.5 font-jua text-xs text-[#4a2e1b]">
-                    그릇 ({bowlIngredients.length})
-                  </span>
-                  {bowlIngredients.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={clearBowl}
-                      className="juice-btn rounded-md border border-[#4a2e1b] bg-[#fde8e4] px-2 py-0.5 font-jua text-[10px] text-[#b93829]"
-                    >
-                      비우기
-                    </button>
-                  )}
-                </div>
-
-                <select
-                  value={selectedFactCardId ?? ''}
-                  onChange={(e) => setSelectedFactCardId(e.target.value || null)}
-                  className="w-full rounded-lg border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2 py-1 font-jua text-[11px] text-[#4a2e1b] focus:outline-none"
-                >
-                  <option value="">지리 근거 선택...</option>
-                  {approvedFacts.map((fact) => (
-                    <option key={fact.id} value={fact.id}>
-                      [{fact.scale}] {fact.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                    key={id}
+                    className={`h-14 w-14 ${recentDroppedId === id ? 'animate-ing-drop' : ''}`}
+                  >
+                    <CutoutImage
+                      src={INGREDIENT_SPRITES[id]}
+                      alt={id}
+                      className="h-full w-full object-contain drop-shadow"
+                    />
+                  </div>
+                ))}
             </div>
+          </div>
+
+          {/* 하단 지리 근거 연결 + 황동 벨 서빙 */}
+          <div className="w-full space-y-3">
+            <select
+              aria-label="지리 근거 카드 선택"
+              value={selectedFactCardId ?? ''}
+              onChange={(e) => setSelectedFactCardId(e.target.value || null)}
+              className="w-full rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-2 font-jua text-xs text-[#4a2e1b] focus:outline-none"
+            >
+              <option value="">서빙 지리 근거 선택...</option>
+              {approvedFacts.map((fact) => (
+                <option key={fact.id} value={fact.id}>
+                  [{fact.scale}] {fact.title}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"
               onClick={() => serveCurrentBowl()}
-              className="juice-btn group flex flex-col items-center rounded-2xl border-[3px] border-[#4a2e1b] bg-[#f7d479] px-4 py-1.5 shadow-[0_4px_0_#4a2e1b] hover:bg-[#ffe08c]"
+              className="juice-btn group flex w-full items-center justify-center gap-3 rounded-2xl border-[3px] border-[#4a2e1b] bg-[#f7d479] py-2.5 shadow-[0_4px_0_#4a2e1b] hover:bg-[#ffe08c]"
             >
-              <div className="h-12 w-14 transition-transform group-hover:rotate-6">
+              <div className="h-11 w-12 transition-transform group-hover:rotate-6">
                 <CutoutImage
                   src="/assets/prop-brass-bell.webp"
                   alt="황동 서빙 벨"
                   className="h-full w-full object-contain"
                 />
               </div>
-              <span className="font-jua text-sm text-[#4a2e1b]">서빙!</span>
+              <span className="font-jua text-base text-[#4a2e1b]">띵동! 요리 서빙하기</span>
             </button>
           </div>
         </div>
-
-        {/* 우측 5컬럼: 크래프트 『NPC 규칙 스탬프북』 */}
-        <div className="col-span-5 h-full overflow-hidden">
-          <KraftStampRulebook />
-        </div>
       </div>
 
-      {/* 서빙 후 아래에서 올라오는 종이 영수증 정산 모달 */}
       <ReceiptModal />
     </section>
   );

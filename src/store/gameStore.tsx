@@ -31,7 +31,10 @@ import { sfx } from '../utils/sfx';
 
 const STORAGE_KEY = 'world_kitchen_v1_state';
 
+export type MainAppTab = 'game' | 'design' | 'teacher';
+
 interface PersistedGameState {
+  activeMainTab: MainAppTab;
   activeScene: 'counter' | 'kitchen';
   currentPeriod: 1 | 2 | 3 | 4 | 5 | 6;
   activeRole: StudentRoleId;
@@ -61,15 +64,16 @@ interface PersistedGameState {
 function createFreshSeedState(): PersistedGameState {
   const defaultPreset = STOCK_PRESETS[0];
   return {
+    activeMainTab: 'game',
     activeScene: 'counter',
-    currentPeriod: 1,
-    activeRole: 'Gate',
+    currentPeriod: 3,
+    activeRole: 'Geo',
     hypothesisType: 'A',
     customHypothesisText:
       '우리 지역 국제공항 식당에서는 [여권 국적·특별식 대범주 단정] 때문에 [케랄라 해안 등 지역·개인 예외 여행객]이 [포용 실패] 문제를 겪을 것이다.',
     activeGuestId: 'raj',
     guests: structuredClone(INITIAL_GUESTS),
-    guestMoodOverride: 'troubled',
+    guestMoodOverride: null,
     interviewsByGuest: {
       raj: [],
       adam: [],
@@ -93,16 +97,37 @@ function createFreshSeedState(): PersistedGameState {
   };
 }
 
+function applyUrlQueryOverrides(base: PersistedGameState): PersistedGameState {
+  if (typeof window === 'undefined') return base;
+  const params = new URLSearchParams(window.location.search);
+  const next = { ...base };
+  const p = Number(params.get('period'));
+  if (p >= 1 && p <= 6) {
+    next.currentPeriod = p as 1 | 2 | 3 | 4 | 5 | 6;
+  }
+  const tab = params.get('tab');
+  if (tab === 'game' || tab === 'design' || tab === 'teacher') {
+    next.activeMainTab = tab;
+  }
+  const scene = params.get('scene');
+  if (scene === 'counter' || scene === 'kitchen') {
+    next.activeScene = scene;
+  }
+  return next;
+}
+
 function loadInitialState(): PersistedGameState {
   if (typeof window === 'undefined') return createFreshSeedState();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createFreshSeedState();
+    if (!raw) return applyUrlQueryOverrides(createFreshSeedState());
     const parsed = JSON.parse(raw) as Partial<PersistedGameState>;
-    if (!parsed.guests || !Array.isArray(parsed.guests)) return createFreshSeedState();
-    return { ...createFreshSeedState(), ...parsed };
+    if (!parsed.guests || !Array.isArray(parsed.guests)) {
+      return applyUrlQueryOverrides(createFreshSeedState());
+    }
+    return applyUrlQueryOverrides({ ...createFreshSeedState(), ...parsed });
   } catch {
-    return createFreshSeedState();
+    return applyUrlQueryOverrides(createFreshSeedState());
   }
 }
 
@@ -133,6 +158,7 @@ interface GameStoreValue extends PersistedGameState {
     draft: Omit<ClosingProposalRecord, 'authoredByCode' | 'submittedAt'>
   ) => void;
   addCustomGuest: (guest: GuestPersona) => { flagged: boolean; guidance?: string };
+  setActiveMainTab: (tab: MainAppTab) => void;
   setActiveScene: (scene: 'counter' | 'kitchen') => void;
   setCurrentPeriod: (period: 1 | 2 | 3 | 4 | 5 | 6) => void;
   setActiveRole: (role: StudentRoleId) => void;
@@ -202,13 +228,17 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const remainingTokens = Math.max(0, 5 - activeGuestTurns.length);
 
+  const setActiveMainTab = (tab: MainAppTab) => {
+    setLatestReceipt(null);
+    setState((prev) => ({ ...prev, activeMainTab: tab }));
+  };
+
   const setActiveScene = (scene: 'counter' | 'kitchen') => {
     sfx.playPop();
-    setState((prev) => ({ ...prev, activeScene: scene }));
+    setState((prev) => ({ ...prev, activeMainTab: 'game', activeScene: scene }));
   };
 
   const setCurrentPeriod = (period: 1 | 2 | 3 | 4 | 5 | 6) => {
-    sfx.playPaperFlip();
     setLatestReceipt(null);
     setScrapbookOpen(false);
     setDetectiveOpen(false);
@@ -217,6 +247,8 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     setState((prev) => {
       const customGuest = prev.guests.find((g) => g.isCustom);
+      let nextMainTab: MainAppTab =
+        period === 3 || period === 5 ? 'game' : 'design';
       let nextScene: 'counter' | 'kitchen' = 'counter';
       let nextGuestId = prev.activeGuestId;
       let nextRole: StudentRoleId = prev.activeRole;
@@ -224,12 +256,10 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       let nextFactId = prev.selectedFactCardId;
 
       if (period === 1) {
-        nextScene = 'counter';
         nextGuestId = 'raj';
         nextRole = 'Gate';
         nextMood = 'troubled';
       } else if (period === 2) {
-        nextScene = 'counter';
         nextGuestId = 'adam';
         nextRole = 'Gate';
         nextMood = null;
@@ -241,7 +271,6 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         nextMood = null;
         nextFactId = 'fact-kerala-coast';
       } else if (period === 4) {
-        nextScene = 'kitchen';
         nextGuestId = 'raj';
         nextRole = 'Chef';
         nextMood = null;
@@ -252,13 +281,13 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         nextMood = null;
         nextFactId = customGuest?.recommendedFactCardIds[0] ?? 'fact-penang-shared';
       } else if (period === 6) {
-        nextScene = 'counter';
         nextRole = 'Eco';
         nextMood = prev.servingHistory.some((s) => s.passedInclusion) ? 'happy' : 'default';
       }
 
       return {
         ...prev,
+        activeMainTab: nextMainTab,
         currentPeriod: period,
         activeScene: nextScene,
         activeGuestId: nextGuestId,
@@ -806,6 +835,7 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setCourseModuleMode,
     submitClosingProposal,
     addCustomGuest,
+    setActiveMainTab,
     setActiveScene,
     setCurrentPeriod,
     setActiveRole,

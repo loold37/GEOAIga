@@ -52,6 +52,11 @@
   font-family: 'Gaegu', cursive;
 }
 
+.font-clean-ui {
+  font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+}
+
 .ink-border {
   border: 3px solid #4a2e1b;
   box-shadow: 0 4px 0 #4a2e1b;

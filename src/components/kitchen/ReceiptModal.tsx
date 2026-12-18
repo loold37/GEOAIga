@@ -13,7 +13,7 @@ export const ReceiptModal: React.FC = () => {
     dismissLatestReceipt,
     selectGuest,
     setActiveScene,
-    setClosingModalOpen,
+    setActiveMainTab,
   } = useGameStore();
 
   if (!latestReceipt) return null;
@@ -49,7 +49,7 @@ export const ReceiptModal: React.FC = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between">
                 <span className="font-jua text-sm text-[#4a2e1b]">
-                  {activeGuest.nameKo} ({activeGuest.flightNo})
+                  {activeGuest.nameKo} ({activeGuest.departureAirport})
                 </span>
                 <span
                   className={`animate-stamp-slam rounded-lg border-2 px-2.5 py-0.5 font-jua text-xs ${
@@ -181,11 +181,11 @@ export const ReceiptModal: React.FC = () => {
             type="button"
             onClick={() => {
               dismissLatestReceipt();
-              setClosingModalOpen(true);
+              setActiveMainTab('design');
             }}
             className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#d96b43] px-3.5 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
           >
-            마감 정산
+            설계 대시보드 ↗
           </button>
         </div>
       </div>
