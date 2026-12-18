@@ -2,8 +2,25 @@ import type { GuestPersona } from '../types/game';
 import { resolveGuestRules } from './ruleEngine';
 import { checkInputSafety, maskPersonalInfo } from './safetyFilter';
 
-const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_CHAT_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODELS_ENDPOINT = 'https://api.groq.com/openai/v1/models';
 const GROQ_SESSION_KEY = 'wk_groq_api_key';
+
+export const PRIMARY_GROQ_MODEL = 'openai/gpt-oss-120b';
+export const FALLBACK_GROQ_MODEL = 'qwen/qwen3.8-27b';
+
+export function stripThinkTags(raw: string): string {
+  return raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/<think>[\s\S]*$/gi, '')
+    .trim();
+}
+
+export function hasEnvGroqKey(): boolean {
+  const envKey = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_GROQ_API_KEY;
+  return Boolean(envKey?.trim());
+}
 
 export function getStoredGroqKey(): string {
   if (typeof window !== 'undefined') {
@@ -19,27 +36,56 @@ export async function verifyGroqKeyConnection(candidateKey: string): Promise<{
   ok: boolean;
   message: string;
 }> {
-  const trimmed = candidateKey.trim();
+  const trimmed = candidateKey.trim() || getStoredGroqKey();
   if (!trimmed) {
     return { ok: false, message: 'Groq API 키(gsk_...)를 먼저 입력해 주세요.' };
   }
   try {
-    const res = await fetch(GROQ_ENDPOINT, {
-      method: 'POST',
+    const res = await fetch(GROQ_MODELS_ENDPOINT, {
+      method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${trimmed}`,
       },
-      body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
-        max_tokens: 12,
-        messages: [{ role: 'user', content: '안녕!' }],
-      }),
     });
+
     if (!res.ok) {
-      return { ok: false, message: `키 인증 실패 (HTTP ${res.status}) — 키 문자열을 다시 확인해 주세요.` };
+      if (res.status === 401 || res.status === 403) {
+        return {
+          ok: false,
+          message: `키 인증 실패 (HTTP ${res.status}) — API 키 문자열을 다시 확인해 주세요.`,
+        };
+      }
+      if (res.status === 429) {
+        return {
+          ok: false,
+          message: '요청 한도 일시 초과 (HTTP 429) — 잠시 후 다시 시도해 주세요.',
+        };
+      }
+      let detail = '';
+      try {
+        const errBody = (await res.json()) as { error?: { message?: string; code?: string } };
+        detail = errBody.error?.code || errBody.error?.message || '';
+      } catch {
+        // Ignore parse failure
+      }
+      return {
+        ok: false,
+        message: `Groq API 응답 오류 (HTTP ${res.status}${detail ? ` · ${detail}` : ''})`,
+      };
     }
-    return { ok: true, message: 'Groq ZDR 실시간 연결 성공! 이제 자연어 인터뷰에 즉시 반영됩니다.' };
+
+    const modelsData = (await res.json()) as { data?: { id?: string }[] };
+    const modelIds = new Set((modelsData.data ?? []).map((m) => m.id));
+    const activeModel = modelIds.has(PRIMARY_GROQ_MODEL)
+      ? PRIMARY_GROQ_MODEL
+      : modelIds.has(FALLBACK_GROQ_MODEL)
+        ? FALLBACK_GROQ_MODEL
+        : 'Groq ZDR';
+
+    return {
+      ok: true,
+      message: `Groq ZDR 연결 성공! (${activeModel})`,
+    };
   } catch {
     return { ok: false, message: '네트워크 연결 실패 — 오프라인 폴백 모드가 자동 대기합니다.' };
   }
@@ -72,6 +118,60 @@ function getOfflineTemplateReply(guest: GuestPersona, question: string): string 
     return guest.fallbackReplyBiased;
   }
   return guest.fallbackReplyNormal;
+}
+
+async function requestGroqCompletion(params: {
+  model: string;
+  apiKey: string;
+  systemPrompt: string;
+  userMessage: string;
+}): Promise<{ status: number; content: string }> {
+  const { model, apiKey, systemPrompt, userMessage } = params;
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), 6000);
+
+  try {
+    const payload: Record<string, unknown> = {
+      model,
+      temperature: 0.35,
+      max_completion_tokens: 512,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMessage },
+      ],
+    };
+
+    if (model === PRIMARY_GROQ_MODEL) {
+      payload.reasoning_effort = 'low';
+    }
+
+    const res = await fetch(GROQ_CHAT_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    globalThis.clearTimeout(timer);
+
+    if (!res.ok) {
+      return { status: res.status, content: '' };
+    }
+
+    const data = (await res.json()) as {
+      choices?: { message?: { content?: string } }[];
+    };
+    const rawContent = data.choices?.[0]?.message?.content ?? '';
+    return {
+      status: res.status,
+      content: stripThinkTags(rawContent),
+    };
+  } catch (err) {
+    globalThis.clearTimeout(timer);
+    throw err;
+  }
 }
 
 export async function askGuestHybridLLM(params: {
@@ -131,42 +231,33 @@ export async function askGuestHybridLLM(params: {
     `[현재 활성화된 계층 규칙]\n${activeRulesText}`,
   ].join('\n\n');
 
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 4000);
-
   try {
-    const res = await fetch(GROQ_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
-        temperature: 0.35,
-        max_tokens: 180,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: masked },
-        ],
-      }),
-      signal: controller.signal,
+    let attempt = await requestGroqCompletion({
+      model: PRIMARY_GROQ_MODEL,
+      apiKey,
+      systemPrompt,
+      userMessage: masked,
     });
-    window.clearTimeout(timeout);
 
-    if (!res.ok) {
-      throw new Error(`Groq HTTP ${res.status}`);
+    // 401/403 인증 실패가 아닌 404/모델 미지원/빈 응답 시 qwen/qwen3.8-27b로 1회 폴백 재시도
+    if (
+      attempt.status !== 401 &&
+      attempt.status !== 403 &&
+      (attempt.status < 200 || attempt.status >= 300 || !attempt.content)
+    ) {
+      attempt = await requestGroqCompletion({
+        model: FALLBACK_GROQ_MODEL,
+        apiKey,
+        systemPrompt,
+        userMessage: masked,
+      });
     }
 
-    const data = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    const reply = data.choices?.[0]?.message?.content?.trim();
-    if (!reply) {
-      throw new Error('Empty LLM response');
+    if (attempt.status < 200 || attempt.status >= 300 || !attempt.content) {
+      throw new Error(`Groq HTTP ${attempt.status}`);
     }
 
-    const outputSafety = checkInputSafety(reply);
+    const outputSafety = checkInputSafety(attempt.content);
     if (!outputSafety.safe) {
       throw new Error('Unsafe LLM output');
     }
@@ -175,11 +266,10 @@ export async function askGuestHybridLLM(params: {
       ok: true,
       maskedQuestion: masked,
       hadPII,
-      answer: reply,
+      answer: attempt.content,
       source: 'groq-llm',
     };
   } catch {
-    window.clearTimeout(timeout);
     return {
       ok: true,
       maskedQuestion: masked,

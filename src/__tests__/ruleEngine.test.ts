@@ -1,7 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_GEO_FACTS, INITIAL_GUESTS, STOCK_PRESETS } from '../data/seedData';
+import {
+  FALLBACK_GROQ_MODEL,
+  PRIMARY_GROQ_MODEL,
+  askGuestHybridLLM,
+  stripThinkTags,
+  verifyGroqKeyConnection,
+} from '../engine/llmClient';
 import { evaluateServingDeterministically, resolveGuestRules, runEdgeCaseBugBounty } from '../engine/ruleEngine';
 import { checkInputSafety, detectOvergeneralization, maskPersonalInfo } from '../engine/safetyFilter';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('World Kitchen deterministic ruleEngine & safetyFilter', () => {
   it('detects stereotype bug on unpatched Raj and rejects white-fish until regional rule is stamped', () => {
@@ -119,5 +130,73 @@ describe('World Kitchen deterministic ruleEngine & safetyFilter', () => {
 
     expect(evalRes.passedInclusion).toBe(true);
     expect(evalRes.guestReactionLine).toContain('LIM (리마 해안)');
+  });
+
+  it('distinguishes HTTP 401 auth failure from HTTP 404/429 in verifyGroqKeyConnection and falls back to qwen/qwen3.8-27b stripping <think>', async () => {
+    expect(stripThinkTags('<think>내부 추론</think>안녕하세요! 새우는 빼 주세요.')).toBe(
+      '안녕하세요! 새우는 빼 주세요.'
+    );
+
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+
+    // 1) 401 -> 키 인증 실패
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 401 }));
+    const authFail = await verifyGroqKeyConnection('gsk_fake_test_token');
+    expect(authFail.ok).toBe(false);
+    expect(authFail.message).toContain('키 인증 실패');
+
+    // 2) 404 -> 응답 오류 (키 인증 실패가 아님)
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: { code: 'model_not_found' } }), { status: 404 })
+    );
+    const notFoundErr = await verifyGroqKeyConnection('gsk_fake_test_token');
+    expect(notFoundErr.ok).toBe(false);
+    expect(notFoundErr.message).not.toContain('키 인증 실패');
+    expect(notFoundErr.message).toContain('404');
+
+    // 3) 200 /models -> 연결 성공
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: [{ id: PRIMARY_GROQ_MODEL }] }), { status: 200 })
+    );
+    const authOk = await verifyGroqKeyConnection('gsk_fake_test_token');
+    expect(authOk.ok).toBe(true);
+    expect(authOk.message).toContain(PRIMARY_GROQ_MODEL);
+
+    // 4) Primary 404 -> Fallback qwen/qwen3.8-27b with <think> stripped
+    const usedBodies: Record<string, unknown>[] = [];
+    fetchMock.mockImplementation(async (_input, init) => {
+      const parsed = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      usedBodies.push(parsed);
+      if (parsed.model === PRIMARY_GROQ_MODEL) {
+        return new Response('{"error":{"code":"model_not_found"}}', { status: 404 });
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: '<think>장부 확인 중</think>저는 갑각류 알레르기가 있어 새우는 못 먹어요!',
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+
+    vi.stubEnv('VITE_GROQ_API_KEY', 'gsk_unit_test_dummy');
+    const chatRes = await askGuestHybridLLM({
+      guest: INITIAL_GUESTS[0],
+      rawQuestion: '새우 들어가도 되나요?',
+      forceOffline: false,
+    });
+    vi.unstubAllEnvs();
+
+    expect(usedBodies[0]?.model).toBe(PRIMARY_GROQ_MODEL);
+    expect(usedBodies[0]?.reasoning_effort).toBe('low');
+    expect(usedBodies[0]?.max_completion_tokens).toBe(512);
+    expect(usedBodies[1]?.model).toBe(FALLBACK_GROQ_MODEL);
+    expect(chatRes.source).toBe('groq-llm');
+    expect(chatRes.answer).toBe('저는 갑각류 알레르기가 있어 새우는 못 먹어요!');
   });
 });

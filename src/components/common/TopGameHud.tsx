@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { ROLE_DEFINITIONS } from '../../data/seedData';
-import { getStoredGroqKey, setStoredGroqKey, verifyGroqKeyConnection } from '../../engine/llmClient';
+import {
+  getStoredGroqKey,
+  hasEnvGroqKey,
+  setStoredGroqKey,
+  verifyGroqKeyConnection,
+} from '../../engine/llmClient';
 import { useGameStore } from '../../store/gameStore';
 import type { StudentRoleId } from '../../types/game';
 
@@ -40,7 +45,9 @@ export const TopGameHud: React.FC = () => {
   } = useGameStore();
 
   const [apiPopoverOpen, setApiPopoverOpen] = useState(false);
-  const [keyInput, setKeyInput] = useState(() => getStoredGroqKey());
+  const [keyInput, setKeyInput] = useState(() =>
+    typeof window !== 'undefined' ? window.sessionStorage.getItem('wk_groq_api_key') ?? '' : ''
+  );
   const [keyTestMsg, setKeyTestMsg] = useState<string | null>(null);
   const [testingKey, setTestingKey] = useState(false);
 
@@ -51,6 +58,7 @@ export const TopGameHud: React.FC = () => {
 
   const pendingFlagsCount = teacherFlags.filter((f) => f.status === 'pending' || f.status === 'held_for_ethics').length;
   const hasApiKey = Boolean(getStoredGroqKey());
+  const envKeyLoaded = hasEnvGroqKey();
 
   const handleSaveKey = (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,22 +169,24 @@ export const TopGameHud: React.FC = () => {
           <button
             type="button"
             onClick={() => setApiPopoverOpen((v) => !v)}
-            className={`juice-btn rounded-xl border-2 border-[#4a2e1b] px-2 py-1 font-jua text-xs shadow-[0_2.5px_0_#4a2e1b] ${
+            className={`juice-btn rounded-xl border-2 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs shadow-[0_2.5px_0_#4a2e1b] ${
               !forceOfflineMode && hasApiKey
                 ? 'bg-[#cfe0b4] text-[#2c4a24]'
                 : 'bg-[#fcf4e4] text-[#6e472b]'
             }`}
           >
-            {!forceOfflineMode && hasApiKey ? 'Groq ON' : '오프라인'}
+            {!forceOfflineMode && hasApiKey ? 'Groq ZDR 연결됨' : '오프라인 폴백'}
           </button>
 
           {apiPopoverOpen && (
             <form
               onSubmit={handleSaveKey}
-              className="paper-surface ink-border absolute right-0 top-11 z-50 w-68 rounded-2xl p-3 text-left"
+              className="paper-surface ink-border absolute right-0 top-11 z-50 w-72 rounded-2xl p-3 text-left"
             >
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-jua text-xs text-[#4a2e1b]">Groq ZDR 키 설정</span>
+                <span className="font-jua text-xs text-[#4a2e1b]">
+                  Groq ZDR 키 설정 {envKeyLoaded ? '(.env.local 감지됨)' : ''}
+                </span>
                 <button
                   type="button"
                   onClick={() => setApiPopoverOpen(false)}
@@ -189,7 +199,9 @@ export const TopGameHud: React.FC = () => {
                 type="password"
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
-                placeholder="gsk_... 키 붙여넣기"
+                placeholder={
+                  envKeyLoaded ? '.env.local 키 사용 중 (직접 입력 시 덮어씀)' : 'gsk_... 키 붙여넣기'
+                }
                 className="mb-2 w-full rounded-lg border-2 border-[#4a2e1b] bg-white px-2.5 py-1 text-xs focus:outline-none"
               />
               {keyTestMsg && (
@@ -216,13 +228,15 @@ export const TopGameHud: React.FC = () => {
                       setTestingKey(false);
                       setKeyTestMsg(result.message);
                       if (result.ok) {
-                        setStoredGroqKey(keyInput);
+                        if (keyInput.trim()) {
+                          setStoredGroqKey(keyInput);
+                        }
                         setForceOfflineMode(false);
                       }
                     }}
                     className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#f7d479] px-2 py-1 font-jua text-xs text-[#4a2e1b]"
                   >
-                    {testingKey ? '...' : '테스트'}
+                    {testingKey ? '...' : '연결 테스트'}
                   </button>
                   <button
                     type="submit"
