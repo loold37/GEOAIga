@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ink-brown: #4a2e1b;
+    --ink-soft: #6e472b;
+    --cream-paper: #fcf4e4;
+    --warm-parchment: #f5e6c8;
+    --kraft-tan: #dfc39d;
+    --wood-light: #c88a55;
+    --wood-mid: #a56838;
+    --wood-dark: #754422;
+    --terracotta: #d96b43;
+    --herb-green: #5e8c52;
+    --mustard-gold: #e6a93e;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    user-select: none;
+    background-color: #26170e;
+    color: var(--ink-brown);
+    font-family: 'Gowun Dodum', serif;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+  }
+}
+
+.font-jua {
+  font-family: 'Jua', sans-serif;
+}
+
+.font-gowun {
+  font-family: 'Gowun Dodum', serif;
+}
+
+.font-gaegu {
+  font-family: 'Gaegu', cursive;
+}
+
+.ink-border {
+  border: 3px solid #4a2e1b;
+  box-shadow: 0 4px 0 #4a2e1b;
+}
+
+.ink-border-sm {
+  border: 2.5px solid #4a2e1b;
+  box-shadow: 0 2.5px 0 #4a2e1b;
+}
+
+.ink-sketch-filter {
+  filter: url(#hand-drawn-ink);
+}
+
+.paper-surface {
+  background-color: #fcf4e4;
+  background-image:
+    radial-gradient(rgba(74, 46, 27, 0.045) 1px, transparent 0),
+    radial-gradient(rgba(165, 104, 56, 0.04) 1px, transparent 0);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+.kraft-surface {
+  background-color: #e5caa4;
+  background-image:
+    radial-gradient(rgba(74, 46, 27, 0.07) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 248, 232, 0.28) 0%, rgba(155, 106, 61, 0.14) 100%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+.wood-counter-surface {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(74, 46, 27, 0.045) 0px,
+      rgba(74, 46, 27, 0.045) 56px,
+      transparent 56px,
+      transparent 112px
+    ),
+    linear-gradient(180deg, #cd915a 0%, #b57642 56%, #8f562b 84%, #6d3e1c 100%);
+  border-top: 4px solid #4a2e1b;
+  box-shadow: inset 0 6px 0 rgba(255, 238, 210, 0.36);
+}
+
+@keyframes cozySquash {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.07, 0.91);
+  }
+  65% {
+    transform: scale(0.97, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.juice-btn {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+  cursor: pointer;
+}
+
+.juice-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.juice-btn:active,
+.animate-squash {
+  animation: cozySquash 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes guestArrive {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.94, 1.05);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.02, 0.98);
+  }
+  80% {
+    transform: translateY(3px) scale(0.99, 1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes guestBreathe {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleY(1.012);
+  }
+}
+
+.animate-guest-arrive {
+  animation: guestArrive 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-guest-breathe {
+  transform-origin: bottom center;
+  animation: guestBreathe 3.4s ease-in-out infinite;
+}
+
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(2.15) rotate(-12deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-3deg);
+  }
+  85% {
+    transform: scale(1.04) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+}
+
+@keyframes stageMicroShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, 2px);
+  }
+  50% {
+    transform: translate(2px, -2px);
+  }
+  75% {
+    transform: translate(-1.5px, -1px);
+  }
+}
+
+.animate-stamp-slam {
+  animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-micro-shake {
+  animation: stageMicroShake 0.22s ease-in-out;
+}
+
+@keyframes steamRise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.75);
+  }
+  35% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38px) translateX(6px) scale(1.35);
+  }
+}
+
+.animate-steam-1 {
+  animation: steamRise 2.4s ease-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamRise 2.4s ease-out 0.8s infinite;
+}
+
+.animate-steam-3 {
+  animation: steamRise 2.4s ease-out 1.6s infinite;
+}
+
+@keyframes receiptSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-receipt-up {
+  animation: receiptSlideUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cozy-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.cozy-scroll::-webkit-scrollbar-track {
+  background: rgba(74, 46, 27, 0.06);
+  border-radius: 99px;
+}
+.cozy-scroll::-webkit-scrollbar-thumb {
+  background: rgba(74, 46, 27, 0.28);
+  border-radius: 99px;
+}

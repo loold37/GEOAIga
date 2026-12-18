@@ -1,0 +1,38 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Hackathon rule: NEVER commit Copilot chat logs / transcripts to this repository
+.copilot/
+*copilot-chat*
+*copilot_chat*
+*chat-history*
+*chat_history*
+*chat-log*
+*chat_log*
+*session-transcript*
+*.chat.md
+*.chat.json
+*.chat.jsonl

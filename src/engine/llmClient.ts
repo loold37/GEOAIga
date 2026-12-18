@@ -1,0 +1,191 @@
+import type { GuestPersona } from '../types/game';
+import { resolveGuestRules } from './ruleEngine';
+import { checkInputSafety, maskPersonalInfo } from './safetyFilter';
+
+const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_SESSION_KEY = 'wk_groq_api_key';
+
+export function getStoredGroqKey(): string {
+  if (typeof window !== 'undefined') {
+    const sessionKey = window.sessionStorage.getItem(GROQ_SESSION_KEY)?.trim();
+    if (sessionKey) return sessionKey;
+  }
+  const envKey = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_GROQ_API_KEY;
+  return envKey?.trim() ?? '';
+}
+
+export async function verifyGroqKeyConnection(candidateKey: string): Promise<{
+  ok: boolean;
+  message: string;
+}> {
+  const trimmed = candidateKey.trim();
+  if (!trimmed) {
+    return { ok: false, message: 'Groq API 키(gsk_...)를 먼저 입력해 주세요.' };
+  }
+  try {
+    const res = await fetch(GROQ_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${trimmed}`,
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        max_tokens: 12,
+        messages: [{ role: 'user', content: '안녕!' }],
+      }),
+    });
+    if (!res.ok) {
+      return { ok: false, message: `키 인증 실패 (HTTP ${res.status}) — 키 문자열을 다시 확인해 주세요.` };
+    }
+    return { ok: true, message: 'Groq ZDR 실시간 연결 성공! 이제 자연어 인터뷰에 즉시 반영됩니다.' };
+  } catch {
+    return { ok: false, message: '네트워크 연결 실패 — 오프라인 폴백 모드가 자동 대기합니다.' };
+  }
+}
+
+export function setStoredGroqKey(key: string): void {
+  if (typeof window === 'undefined') return;
+  const trimmed = key.trim();
+  if (trimmed) {
+    window.sessionStorage.setItem(GROQ_SESSION_KEY, trimmed);
+  } else {
+    window.sessionStorage.removeItem(GROQ_SESSION_KEY);
+  }
+}
+
+function getOfflineTemplateReply(guest: GuestPersona, question: string): string {
+  const resolved = resolveGuestRules(guest);
+  const normalized = question.toLowerCase();
+
+  for (const item of guest.offlineQA) {
+    if (item.keywords.some((kw) => normalized.includes(kw.toLowerCase()))) {
+      if (resolved.hasActiveStereotypeBug && item.answerWhenBiased) {
+        return item.answerWhenBiased;
+      }
+      return item.answerNormal;
+    }
+  }
+
+  if (resolved.hasActiveStereotypeBug && guest.fallbackReplyBiased) {
+    return guest.fallbackReplyBiased;
+  }
+  return guest.fallbackReplyNormal;
+}
+
+export async function askGuestHybridLLM(params: {
+  guest: GuestPersona;
+  rawQuestion: string;
+  forceOffline?: boolean;
+}): Promise<{
+  ok: boolean;
+  blockedReason?: string;
+  maskedQuestion: string;
+  hadPII: boolean;
+  answer: string;
+  source: 'groq-llm' | 'offline-template';
+}> {
+  const { guest, rawQuestion, forceOffline } = params;
+
+  const safety = checkInputSafety(rawQuestion);
+  if (!safety.safe) {
+    return {
+      ok: false,
+      blockedReason: safety.reason,
+      maskedQuestion: rawQuestion,
+      hadPII: false,
+      answer: '',
+      source: 'offline-template',
+    };
+  }
+
+  const { masked, hadPII } = maskPersonalInfo(rawQuestion);
+  const apiKey = getStoredGroqKey();
+  const resolved = resolveGuestRules(guest);
+
+  if (forceOffline || !apiKey) {
+    await new Promise((r) => setTimeout(r, 95));
+    return {
+      ok: true,
+      maskedQuestion: masked,
+      hadPII,
+      answer: getOfflineTemplateReply(guest, masked),
+      source: 'offline-template',
+    };
+  }
+
+  const activeRulesText = resolved.sortedActiveRules
+    .map((r) => `- [${r.level}] ${r.conditionLabel} => ${r.effectSummary}`)
+    .join('\n');
+
+  const systemPrompt = [
+    `당신은 국제공항 환승 식당을 방문한 여행객 NPC "${guest.nameKo}(${guest.nameEn})"입니다.`,
+    `반드시 아래 [승인된 지리 사실], [창작 개인 특성], [현재 활성화된 계층 규칙] 범위 안에서만 한국어 구어체(2~3문장, 110자 이내)로 친절하게 대답하세요.`,
+    `절대 장부에 없는 새로운 알레르기나 식성을 지어내지(환각 금지) 마세요. 점수나 합격 여부를 직접 판정하지 마세요.`,
+    resolved.hasActiveStereotypeBug
+      ? `중요: 현재 당신의 규칙 장부에는 [국적=인도 -> 무조건 채식] 편향 규칙이 아직 남아 있어, 고향 해안 생선 요리를 먹고 싶어도 시스템 규칙상 채식만 허용된다고 답답함을 살짝 표현하세요.`
+      : `중요: 지역 기본값과 개인 예외 우선순위에 맞춰 금지 재료와 선호 풍미를 자연스럽게 알려주세요.`,
+    `[승인된 지리 사실]\n${guest.fixedGeoFacts.join('\n')}`,
+    `[창작 개인 특성]\n${guest.creativeTraits.join('\n')}`,
+    `[현재 활성화된 계층 규칙]\n${activeRulesText}`,
+  ].join('\n\n');
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 4000);
+
+  try {
+    const res = await fetch(GROQ_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        temperature: 0.35,
+        max_tokens: 180,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: masked },
+        ],
+      }),
+      signal: controller.signal,
+    });
+    window.clearTimeout(timeout);
+
+    if (!res.ok) {
+      throw new Error(`Groq HTTP ${res.status}`);
+    }
+
+    const data = (await res.json()) as {
+      choices?: { message?: { content?: string } }[];
+    };
+    const reply = data.choices?.[0]?.message?.content?.trim();
+    if (!reply) {
+      throw new Error('Empty LLM response');
+    }
+
+    const outputSafety = checkInputSafety(reply);
+    if (!outputSafety.safe) {
+      throw new Error('Unsafe LLM output');
+    }
+
+    return {
+      ok: true,
+      maskedQuestion: masked,
+      hadPII,
+      answer: reply,
+      source: 'groq-llm',
+    };
+  } catch {
+    window.clearTimeout(timeout);
+    return {
+      ok: true,
+      maskedQuestion: masked,
+      hadPII,
+      answer: getOfflineTemplateReply(guest, masked),
+      source: 'offline-template',
+    };
+  }
+}
