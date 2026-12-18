@@ -13,8 +13,10 @@ export const CounterScene: React.FC = () => {
     activeGuest,
     guestMoodOverride,
     remainingTokens,
+    courseModuleMode,
     setActiveScene,
     setNpcCreatorOpen,
+    setClosingModalOpen,
     reportUtteranceAsBiased,
     initialClueMaskedByGuest,
   } = useGameStore();
@@ -129,9 +131,9 @@ export const CounterScene: React.FC = () => {
         </div>
       </div>
 
-      {/* [2층] 전경 원목 카운터 + 한 줄 이름표 소품 4종 */}
+      {/* [2층] 전경 원목 카운터 + 한 줄 이름표 소품 */}
       <div className="wood-counter-surface absolute bottom-0 left-0 right-0 z-20 h-[25%] px-6">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-around">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-around">
           {/* 소품 1: 미식 여권 */}
           <button
             type="button"
@@ -144,7 +146,7 @@ export const CounterScene: React.FC = () => {
             <CutoutImage
               src="/assets/prop-passport-boarding.webp"
               alt="미식 여권"
-              className="h-26 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:-rotate-3"
+              className="h-24 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:-rotate-3"
             />
             <span className="paper-surface ink-border-sm rounded-xl px-3 py-1.5 font-jua text-sm text-[#4a2e1b]">
               미식 여권
@@ -163,33 +165,54 @@ export const CounterScene: React.FC = () => {
             <CutoutImage
               src="/assets/prop-chef-notebook.webp"
               alt="셰프 수첩"
-              className="h-26 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:rotate-3"
+              className="h-24 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:rotate-3"
             />
             <span className="paper-surface ink-border-sm rounded-xl px-3 py-1.5 font-jua text-sm text-[#4a2e1b]">
               셰프 수첩
             </span>
           </button>
 
-          {/* 소품 3: AI 손님 설계 수첩 */}
+          {/* 소품 3: AI 손님 설계 수첩 (표준 6차시 / 정보 단독 시 활성화) */}
+          {courseModuleMode !== 'geo-only' && courseModuleMode !== 'compact-3p' && (
+            <button
+              type="button"
+              onClick={() => {
+                sfx.playPaperFlip();
+                setNpcCreatorOpen(true);
+              }}
+              className="juice-btn group relative -mt-8 flex items-center gap-2 rounded-2xl px-2 py-2 text-left"
+            >
+              <CutoutImage
+                src="/assets/prop-npc-sketchbook.webp"
+                alt="AI 손님 설계"
+                className="h-22 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:-rotate-3"
+              />
+              <span className="paper-surface ink-border-sm rounded-xl px-3 py-1.5 font-jua text-sm text-[#754422]">
+                손님 설계
+              </span>
+            </button>
+          )}
+
+          {/* 소품 4: 마감 정산 & 6차시 해결안 팻말 */}
           <button
             type="button"
             onClick={() => {
               sfx.playPaperFlip();
-              setNpcCreatorOpen(true);
+              setClosingModalOpen(true);
             }}
             className="juice-btn group relative -mt-8 flex items-center gap-2 rounded-2xl px-2 py-2 text-left"
           >
             <CutoutImage
-              src="/assets/prop-npc-sketchbook.webp"
-              alt="AI 손님 설계"
-              className="h-24 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:-rotate-3"
+              src="/assets/prop-closing-sign.webp"
+              alt="마감 정산"
+              className="h-22 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:rotate-2"
             />
-            <span className="paper-surface ink-border-sm rounded-xl px-3 py-1.5 font-jua text-sm text-[#754422]">
-              손님 설계
+            <span className="paper-surface ink-border-sm rounded-xl px-3 py-1.5 font-jua text-sm text-[#3f7542]">
+              마감 정산
             </span>
           </button>
 
-          {/* 소품 4: 황동 벨 & 주방 */}
+          {/* 소품 5: 황동 벨 & 주방 */}
           <button
             type="button"
             onClick={() => {

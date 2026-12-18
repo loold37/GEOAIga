@@ -65,4 +65,59 @@ describe('World Kitchen deterministic ruleEngine & safetyFilter', () => {
     const overgen = detectOvergeneralization('모든 인도 사람들은 항상 채식만 먹는다');
     expect(overgen.flagged).toBe(true);
   });
+
+  it('evaluates student-designed custom AI guests with Nation < Region < Personal rules', () => {
+    const customGuest = {
+      ...structuredClone(INITIAL_GUESTS[2]),
+      id: 'custom-mateo',
+      isCustom: true,
+      nameKo: '마테오',
+      departureAirport: 'LIM (리마 해안)',
+      rules: [
+        {
+          id: 'c-nation',
+          level: 'nation_default' as const,
+          conditionLabel: '국적 = PER',
+          effectSummary: '채식 단정',
+          authoredByCode: '국가 기본값',
+          enabled: true,
+          isStereotypeBug: true,
+          requireVegetarianOnly: true,
+          allowFish: false,
+          forbiddenIngredients: ['white-fish' as const],
+        },
+        {
+          id: 'c-region',
+          level: 'region_default' as const,
+          conditionLabel: '출발지 = LIM',
+          effectSummary: '흰살생선 허용',
+          authoredByCode: '3반-A모둠-Chef',
+          enabled: true,
+          requireVegetarianOnly: false,
+          allowFish: true,
+          preferredIngredients: ['coconut-veg-broth' as const, 'white-fish' as const],
+        },
+        {
+          id: 'c-personal',
+          level: 'personal_exception' as const,
+          conditionLabel: '개인 새우 알레르기',
+          effectSummary: '새우 금지',
+          authoredByCode: '3반-A모둠-Chef',
+          enabled: true,
+          allowShellfish: false,
+          forbiddenIngredients: ['shrimp-shellfish' as const],
+        },
+      ],
+    };
+
+    const evalRes = evaluateServingDeterministically({
+      guest: customGuest,
+      selectedIngredients: ['coconut-veg-broth', 'white-fish'],
+      selectedFactCard: INITIAL_GEO_FACTS[0],
+      stockAfterCooking: STOCK_PRESETS[0].quantities,
+    });
+
+    expect(evalRes.passedInclusion).toBe(true);
+    expect(evalRes.guestReactionLine).toContain('LIM (리마 해안)');
+  });
 });

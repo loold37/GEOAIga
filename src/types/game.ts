@@ -2,6 +2,18 @@ export type HypothesisType = 'A' | 'B' | 'C' | 'D';
 
 export type StudentRoleId = 'Gate' | 'Geo' | 'Chef' | 'Eco';
 
+export type CourseModuleMode = 'standard-6p' | 'compact-3p' | 'geo-only' | 'info-only';
+
+export type ProposalStampId = 'menu-broth-icon' | 'shared-local-base' | 'scale-precheck';
+
+export interface ClosingProposalRecord {
+  selectedStamps: ProposalStampId[];
+  solutionOneLiner: string;
+  aiLimitationNote: string;
+  authoredByCode: string;
+  submittedAt: string;
+}
+
 export type RuleScaleLevel = 'nation_default' | 'region_default' | 'personal_exception';
 
 export type GuestMood = 'default' | 'happy' | 'troubled';

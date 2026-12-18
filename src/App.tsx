@@ -1,4 +1,5 @@
 import React from 'react';
+import { ClosingProposalModal } from './components/closing/ClosingProposalModal';
 import { TopGameHud } from './components/common/TopGameHud';
 import { CounterScene } from './components/counter/CounterScene';
 import { KitchenScene } from './components/kitchen/KitchenScene';
@@ -54,8 +55,9 @@ const GameStageInner: React.FC = () => {
           </div>
         </div>
 
-        {/* 모달들: AI 손님 설계 수첩 + 교사용 클립보드 + 4차시 타임아웃 */}
+        {/* 모달들: AI 손님 설계 수첩 + 마감 정산/해결안 + 교사용 클립보드 + 4차시 타임아웃 */}
         <NpcCreatorModal />
+        <ClosingProposalModal />
         <TeacherClipboardModal />
         <Period4TimeoutModal />
       </div>

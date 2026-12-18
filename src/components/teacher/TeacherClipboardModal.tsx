@@ -13,6 +13,9 @@ export const TeacherClipboardModal: React.FC = () => {
     activeRole,
     customHypothesisText,
     hypothesisType,
+    courseModuleMode,
+    setCourseModuleMode,
+    closingProposal,
     classGroups,
     teacherFlags,
     updateTeacherFlagStatus,
@@ -97,6 +100,25 @@ export const TeacherClipboardModal: React.FC = () => {
         '-',
         '-',
         f.timestamp,
+      ]);
+    }
+
+    if (closingProposal) {
+      rows.push([
+        '6차시해결안·AI성찰',
+        '3반-A모둠',
+        closingProposal.authoredByCode,
+        '6차시',
+        `가설${hypothesisType}`,
+        closingProposal.selectedStamps.join('+'),
+        `해결안:${closingProposal.solutionOneLiner} | AI한계:${closingProposal.aiLimitationNote}`.replace(
+          /"/g,
+          '""'
+        ),
+        '-',
+        '-',
+        '-',
+        closingProposal.submittedAt,
       ]);
     }
 
@@ -371,9 +393,36 @@ export const TeacherClipboardModal: React.FC = () => {
             </div>
           )}
 
-          {/* 탭 ③: 지리 → 정보 자동 인수인계 */}
+          {/* 탭 ③: 지리 → 정보 자동 인수인계 & 학교 여건별 수업 모형 스위치 */}
           {activeTab === 'handover' && (
             <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#4a2e1b] bg-[#f7ebd2] px-4 py-2.5">
+                <span className="font-jua text-xs text-[#4a2e1b]">학교 여건별 수업 재구성 모형</span>
+                <div className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'standard-6p', label: '6차시 표준' },
+                      { id: 'compact-3p', label: '3차시 축약' },
+                      { id: 'geo-only', label: '지리 단독' },
+                      { id: 'info-only', label: '정보 단독' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setCourseModuleMode(m.id)}
+                      className={`juice-btn rounded-xl border-2 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs ${
+                        courseModuleMode === m.id
+                          ? 'bg-[#4a2e1b] text-[#fcf4e4]'
+                          : 'bg-[#fcf4e4] text-[#4a2e1b]'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between rounded-2xl border-2 border-[#4a2e1b] bg-[#e5f0dc] px-4 py-2.5">
                 <h3 className="font-jua text-sm text-[#2b4424]">
                   3차시(지리) → 4차시(정보) 인수인계 요약
@@ -418,7 +467,8 @@ export const TeacherClipboardModal: React.FC = () => {
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#4a2e1b] bg-white p-4">
                 <p className="font-jua text-sm text-[#4a2e1b]">
-                  비식별 기록: 서빙 {servingHistory.length}건 · 플래그 {teacherFlags.length}건
+                  비식별 기록: 서빙 {servingHistory.length}건 · 플래그 {teacherFlags.length}건 · 해결안{' '}
+                  {closingProposal ? '1건' : '0건'}
                 </p>
 
                 <div className="flex items-center gap-2">

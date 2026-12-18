@@ -9,8 +9,10 @@ import {
   STOCK_PRESETS,
 } from '../data/seedData';
 import { evaluateServingDeterministically, resolveGuestRules } from '../engine/ruleEngine';
-import { detectOvergeneralization } from '../engine/safetyFilter';
+import { detectOvergeneralization, maskPersonalInfo } from '../engine/safetyFilter';
 import type {
+  ClosingProposalRecord,
+  CourseModuleMode,
   GeoFactCard,
   GroupMonitorSummary,
   GuestMood,
@@ -46,6 +48,8 @@ interface PersistedGameState {
   servingHistory: ServingEvaluationResult[];
   teacherFlags: TeacherFlagItem[];
   classGroups: GroupMonitorSummary[];
+  courseModuleMode: CourseModuleMode;
+  closingProposal: ClosingProposalRecord | null;
   forceOfflineMode: boolean;
   soundMuted: boolean;
 }
@@ -75,6 +79,8 @@ function createFreshSeedState(): PersistedGameState {
     servingHistory: [],
     teacherFlags: structuredClone(INITIAL_TEACHER_FLAGS),
     classGroups: structuredClone(INITIAL_CLASS_GROUPS),
+    courseModuleMode: 'standard-6p',
+    closingProposal: null,
     forceOfflineMode: false,
     soundMuted: false,
   };
@@ -101,9 +107,15 @@ interface GameStoreValue extends PersistedGameState {
   teacherBinderOpen: boolean;
   period4TimeoutOpen: boolean;
   npcCreatorOpen: boolean;
+  closingModalOpen: boolean;
   setTeacherBinderOpen: (open: boolean) => void;
   setPeriod4TimeoutOpen: (open: boolean) => void;
   setNpcCreatorOpen: (open: boolean) => void;
+  setClosingModalOpen: (open: boolean) => void;
+  setCourseModuleMode: (mode: CourseModuleMode) => void;
+  submitClosingProposal: (
+    draft: Omit<ClosingProposalRecord, 'authoredByCode' | 'submittedAt'>
+  ) => void;
   addCustomGuest: (guest: GuestPersona) => { flagged: boolean; guidance?: string };
   setActiveScene: (scene: 'counter' | 'kitchen') => void;
   setCurrentPeriod: (period: 1 | 2 | 3 | 4 | 5 | 6) => void;
@@ -148,6 +160,7 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [teacherBinderOpen, setTeacherBinderOpen] = useState(false);
   const [period4TimeoutOpen, setPeriod4TimeoutOpen] = useState(false);
   const [npcCreatorOpen, setNpcCreatorOpen] = useState(false);
+  const [closingModalOpen, setClosingModalOpen] = useState(false);
   const [initialClueMaskedByGuest, setInitialClueMaskedByGuest] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -596,6 +609,29 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState((prev) => ({ ...prev, forceOfflineMode: offline }));
   };
 
+  const setCourseModuleMode = (mode: CourseModuleMode) => {
+    sfx.playStampThud();
+    if (mode === 'geo-only' || mode === 'compact-3p') {
+      setNpcCreatorOpen(false);
+    }
+    setState((prev) => ({ ...prev, courseModuleMode: mode }));
+  };
+
+  const submitClosingProposal: GameStoreValue['submitClosingProposal'] = (draft) => {
+    sfx.playStampThud();
+    const roleCode = ROLE_DEFINITIONS[state.activeRole].codeSuffix;
+    const cleanSolution = maskPersonalInfo(draft.solutionOneLiner.trim()).masked;
+    const cleanLimit = maskPersonalInfo(draft.aiLimitationNote.trim()).masked;
+    const record: ClosingProposalRecord = {
+      selectedStamps: draft.selectedStamps,
+      solutionOneLiner: cleanSolution,
+      aiLimitationNote: cleanLimit,
+      authoredByCode: roleCode,
+      submittedAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+    };
+    setState((prev) => ({ ...prev, closingProposal: record }));
+  };
+
   const purgeAllLogs = () => {
     sfx.playStampThud();
     setLatestReceipt(null);
@@ -604,6 +640,7 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       interviewsByGuest: { raj: [], adam: [], surin: [] },
       servingHistory: [],
       teacherFlags: [],
+      closingProposal: null,
     }));
   };
 
@@ -615,6 +652,7 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setTeacherBinderOpen(false);
     setPeriod4TimeoutOpen(false);
     setNpcCreatorOpen(false);
+    setClosingModalOpen(false);
     setInitialClueMaskedByGuest({});
     setState(fresh);
     try {
@@ -633,9 +671,13 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     teacherBinderOpen,
     period4TimeoutOpen,
     npcCreatorOpen,
+    closingModalOpen,
     setTeacherBinderOpen,
     setPeriod4TimeoutOpen,
     setNpcCreatorOpen,
+    setClosingModalOpen,
+    setCourseModuleMode,
+    submitClosingProposal,
     addCustomGuest,
     setActiveScene,
     setCurrentPeriod,

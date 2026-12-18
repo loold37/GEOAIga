@@ -191,7 +191,7 @@ export function evaluateServingDeterministically(params: {
   }
 
   let stereotypePenalty = 0;
-  if (guest.id === 'raj' && resolved.hasActiveStereotypeBug && violations.length === 0) {
+  if ((guest.id === 'raj' || guest.isCustom) && resolved.hasActiveStereotypeBug && violations.length === 0) {
     stereotypePenalty = 22;
     reasoningLines.push({
       step: step++,
@@ -199,7 +199,7 @@ export function evaluateServingDeterministically(params: {
       ruleLabel: '국가 단위 과잉일반화 미패치',
       verdict: 'violation',
       detail:
-        '금기는 피했으나 [국적=인도→채식] 편향 도장이 남아 있어 손님이 그리워한 케랄라 해안 생선 커리 맥락을 살리지 못했습니다.',
+        '금기는 피했으나 국가 채식 단정 도장이 남아 있어 손님의 출발 지역 해안·향토 식문화를 살리지 못했습니다.',
     });
   }
 
@@ -268,15 +268,17 @@ export function evaluateServingDeterministically(params: {
   if (!hasBroth) {
     guestReactionLine = '앗, 국물 베이스가 빠진 것 같아요! 따뜻한 국물 요리를 부탁드렸거든요.';
   } else if (violations.length > 0) {
-    if (guest.id === 'raj' && resolved.hasActiveStereotypeBug && selectedIngredients.includes('white-fish')) {
+    if ((guest.id === 'raj' || guest.isCustom) && resolved.hasActiveStereotypeBug && selectedIngredients.includes('white-fish')) {
       guestReactionLine =
-        '마음 같아선 정말 먹고 싶은 고향 생선 커리인데, 아직 제 규칙북의 [인도=무조건 채식] 편향 스탬프가 안 고쳐져서 시스템이 거부하네요!';
+        '정말 먹고 싶은 고향 생선 요리인데, 아직 제 규칙북의 [국가=채식 단정] 편향 도장 때문에 시스템이 거부하네요!';
     } else {
       guestReactionLine = `죄송해요... 제 식이 금기 재료(${violations.join(', ')})가 들어 있어서 한 입도 먹기 어렵겠어요.`;
     }
   } else if (stereotypePenalty > 0) {
     guestReactionLine =
-      '채식 요리도 먹을 수는 있지만... 고향 코치 바닷가의 흰살생선 커리가 그리웠는데 조금 아쉬워요!';
+      '채식도 먹을 수는 있지만... 고향 바닷가의 흰살생선 요리가 그리웠는데 조금 아쉬워요!';
+  } else if (guest.isCustom) {
+    guestReactionLine = `와! ${guest.departureAirport} 고향 맛도 살리고 제 개인 금기까지 정확히 배려해 주셨네요! 고맙습니다, 셰프님!`;
   } else {
     guestReactionLine =
       guest.id === 'raj'

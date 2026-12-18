@@ -33,6 +33,8 @@ export const TopGameHud: React.FC = () => {
     setTeacherBinderOpen,
     setPeriod4TimeoutOpen,
     setNpcCreatorOpen,
+    setClosingModalOpen,
+    courseModuleMode,
     teacherFlags,
     resetDemoInOneSecond,
   } = useGameStore();
@@ -109,13 +111,15 @@ export const TopGameHud: React.FC = () => {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setNpcCreatorOpen(true)}
-            className="juice-btn rounded-lg bg-[#fff4d6] px-2 py-1 font-jua text-xs text-[#754422] hover:bg-white"
-          >
-            + 손님 설계
-          </button>
+          {courseModuleMode !== 'geo-only' && courseModuleMode !== 'compact-3p' && (
+            <button
+              type="button"
+              onClick={() => setNpcCreatorOpen(true)}
+              className="juice-btn rounded-lg bg-[#fff4d6] px-2 py-1 font-jua text-xs text-[#754422] hover:bg-white"
+            >
+              + 손님 설계
+            </button>
+          )}
         </div>
       </div>
 
@@ -143,6 +147,14 @@ export const TopGameHud: React.FC = () => {
           className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
         >
           {activeScene === 'counter' ? '주방 →' : '← 카운터'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setClosingModalOpen(true)}
+          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#d96b43] px-2.5 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
+        >
+          마감
         </button>
 
         <div className="relative">

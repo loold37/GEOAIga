@@ -30,6 +30,7 @@ export const KraftStampRulebook: React.FC = () => {
   const {
     activeGuest,
     activeRole,
+    courseModuleMode,
     toggleRuleStamp,
     addPersonalExceptionStamp,
     setNpcCreatorOpen,
@@ -51,7 +52,13 @@ export const KraftStampRulebook: React.FC = () => {
   const personalCount = activeGuest.rules.filter((r) => r.level === 'personal_exception').length;
   const bountyResult = runEdgeCaseBugBounty(activeGuest);
 
+  const isGeoReadOnly = courseModuleMode === 'geo-only';
+
   const triggerStampMotion = (ruleId: string) => {
+    if (isGeoReadOnly) {
+      setFormNotice('지리 단독 모드에서는 규칙 도장이 읽기 전용으로 고정됩니다.');
+      return;
+    }
     setShakingRuleId(ruleId);
     setStampAnimating(true);
     toggleRuleStamp(activeGuest.id, ruleId);
@@ -148,13 +155,19 @@ export const KraftStampRulebook: React.FC = () => {
       {/* 헤더 */}
       <div className="flex items-center justify-between pl-3 pr-14">
         <h2 className="font-jua text-base text-[#4a2e1b]">『{activeGuest.nameKo}』 규칙 스탬프북</h2>
-        <button
-          type="button"
-          onClick={() => setNpcCreatorOpen(true)}
-          className="juice-btn rounded-lg border border-[#4a2e1b] bg-[#fcf4e4] px-2 py-0.5 font-jua text-[11px] text-[#754422]"
-        >
-          + 손님 설계
-        </button>
+        {isGeoReadOnly ? (
+          <span className="rounded-lg border border-[#4a2e1b] bg-[#e5f0dc] px-2 py-0.5 font-jua text-[10px] text-[#2b4424]">
+            지리 단독
+          </span>
+        ) : courseModuleMode !== 'compact-3p' ? (
+          <button
+            type="button"
+            onClick={() => setNpcCreatorOpen(true)}
+            className="juice-btn rounded-lg border border-[#4a2e1b] bg-[#fcf4e4] px-2 py-0.5 font-jua text-[11px] text-[#754422]"
+          >
+            + 손님 설계
+          </button>
+        ) : null}
       </div>
 
       {/* 인덱스 종이 탭 3종 */}
