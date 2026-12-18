@@ -22,9 +22,9 @@ const GameStageInner: React.FC = () => {
         </defs>
       </svg>
 
-      {/* 16:10 고정 비율 무스크롤 코지 웹게임 스테이지 */}
+      {/* 큰 화면 전용 16:10 고정 비율 코지 웹게임 스테이지 */}
       <div className="paper-surface relative flex aspect-[16/10] max-h-[95vh] w-full max-w-[1440px] flex-col overflow-hidden rounded-[26px] border-[4px] border-[#4a2e1b] shadow-[0_16px_40px_rgba(0,0,0,0.55)]">
-        {/* 수채화 종이 그레인 오버레이 (6% 저투명도) */}
+        {/* 수채화 종이 그레인 오버레이 */}
         <div
           className="pointer-events-none absolute inset-0 z-30 opacity-[0.055]"
           style={{
@@ -45,12 +45,9 @@ const GameStageInner: React.FC = () => {
               transform: activeScene === 'counter' ? 'translateX(0%)' : 'translateX(-50%)',
             }}
           >
-            {/* 좌측 패널 (0%): 화면 1 — 환승 라운지 카운터 손님 맞이 & 인터뷰 씬 */}
             <div className="h-full w-1/2 shrink-0">
               <CounterScene />
             </div>
-
-            {/* 우측 패널 (-50%): 화면 2 — 주방 6구 바트 조리대 & 크래프트 스탬프 규칙북 */}
             <div className="h-full w-1/2 shrink-0">
               <KitchenScene />
             </div>

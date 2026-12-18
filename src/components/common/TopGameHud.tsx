@@ -121,7 +121,7 @@ export const TopGameHud: React.FC = () => {
 
       {/* 중앙: 간결한 3대 지수 칩 */}
       <div
-        className="hidden items-center gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 shadow-[0_2px_0_#4a2e1b] xl:flex"
+        className="flex items-center gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 shadow-[0_2px_0_#4a2e1b]"
         title="성적 미반영 학습 피드백 지표"
       >
         <div className="flex items-center gap-2 text-xs font-bold">
@@ -244,7 +244,7 @@ export const TopGameHud: React.FC = () => {
         <button
           type="button"
           onClick={() => setPeriod4TimeoutOpen(true)}
-          className="juice-btn hidden rounded-xl border-2 border-[#4a2e1b] bg-[#2f4739] px-2 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b] lg:inline-block"
+          className="juice-btn inline-block rounded-xl border-2 border-[#4a2e1b] bg-[#2f4739] px-2 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
         >
           ⏸
         </button>
