@@ -21,6 +21,7 @@ import type {
   HypothesisType,
   IngredientId,
   InterviewTurn,
+  Period2WorksheetRecord,
   ServingEvaluationResult,
   StockPreset,
   StudentRoleId,
@@ -50,6 +51,9 @@ interface PersistedGameState {
   classGroups: GroupMonitorSummary[];
   courseModuleMode: CourseModuleMode;
   closingProposal: ClosingProposalRecord | null;
+  period1Confirmed: boolean;
+  period2Worksheet: Period2WorksheetRecord | null;
+  freeDemoUnlockAll: boolean;
   forceOfflineMode: boolean;
   soundMuted: boolean;
 }
@@ -58,14 +62,14 @@ function createFreshSeedState(): PersistedGameState {
   const defaultPreset = STOCK_PRESETS[0];
   return {
     activeScene: 'counter',
-    currentPeriod: 4,
+    currentPeriod: 1,
     activeRole: 'Gate',
     hypothesisType: 'A',
     customHypothesisText:
       '우리 지역 국제공항 식당에서는 [여권 국적·특별식 대범주 단정] 때문에 [케랄라 해안 등 지역·개인 예외 여행객]이 [포용 실패] 문제를 겪을 것이다.',
     activeGuestId: 'raj',
     guests: structuredClone(INITIAL_GUESTS),
-    guestMoodOverride: null,
+    guestMoodOverride: 'troubled',
     interviewsByGuest: {
       raj: [],
       adam: [],
@@ -81,6 +85,9 @@ function createFreshSeedState(): PersistedGameState {
     classGroups: structuredClone(INITIAL_CLASS_GROUPS),
     courseModuleMode: 'standard-6p',
     closingProposal: null,
+    period1Confirmed: false,
+    period2Worksheet: null,
+    freeDemoUnlockAll: false,
     forceOfflineMode: false,
     soundMuted: false,
   };
@@ -108,10 +115,19 @@ interface GameStoreValue extends PersistedGameState {
   period4TimeoutOpen: boolean;
   npcCreatorOpen: boolean;
   closingModalOpen: boolean;
+  scrapbookOpen: boolean;
+  detectiveOpen: boolean;
   setTeacherBinderOpen: (open: boolean) => void;
   setPeriod4TimeoutOpen: (open: boolean) => void;
   setNpcCreatorOpen: (open: boolean) => void;
   setClosingModalOpen: (open: boolean) => void;
+  setScrapbookOpen: (open: boolean) => void;
+  setDetectiveOpen: (open: boolean) => void;
+  setFreeDemoUnlockAll: (unlock: boolean) => void;
+  confirmPeriod1Hypothesis: (type: HypothesisType, customStatement?: string) => void;
+  submitPeriod2Worksheet: (
+    draft: Omit<Period2WorksheetRecord, 'passed' | 'completedAt'>
+  ) => { passed: boolean; message: string };
   setCourseModuleMode: (mode: CourseModuleMode) => void;
   submitClosingProposal: (
     draft: Omit<ClosingProposalRecord, 'authoredByCode' | 'submittedAt'>
@@ -161,6 +177,8 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [period4TimeoutOpen, setPeriod4TimeoutOpen] = useState(false);
   const [npcCreatorOpen, setNpcCreatorOpen] = useState(false);
   const [closingModalOpen, setClosingModalOpen] = useState(false);
+  const [scrapbookOpen, setScrapbookOpen] = useState(false);
+  const [detectiveOpen, setDetectiveOpen] = useState(false);
   const [initialClueMaskedByGuest, setInitialClueMaskedByGuest] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -190,8 +208,106 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const setCurrentPeriod = (period: 1 | 2 | 3 | 4 | 5 | 6) => {
+    sfx.playPaperFlip();
+    setLatestReceipt(null);
+    setScrapbookOpen(false);
+    setDetectiveOpen(false);
+    setNpcCreatorOpen(false);
+    setClosingModalOpen(false);
+
+    setState((prev) => {
+      const customGuest = prev.guests.find((g) => g.isCustom);
+      let nextScene: 'counter' | 'kitchen' = 'counter';
+      let nextGuestId = prev.activeGuestId;
+      let nextRole: StudentRoleId = prev.activeRole;
+      let nextMood: GuestMood | null = null;
+      let nextFactId = prev.selectedFactCardId;
+
+      if (period === 1) {
+        nextScene = 'counter';
+        nextGuestId = 'raj';
+        nextRole = 'Gate';
+        nextMood = 'troubled';
+      } else if (period === 2) {
+        nextScene = 'counter';
+        nextGuestId = 'adam';
+        nextRole = 'Gate';
+        nextMood = null;
+        nextFactId = 'fact-london-pakistani';
+      } else if (period === 3) {
+        nextScene = 'counter';
+        nextGuestId = 'raj';
+        nextRole = 'Geo';
+        nextMood = null;
+        nextFactId = 'fact-kerala-coast';
+      } else if (period === 4) {
+        nextScene = 'kitchen';
+        nextGuestId = 'raj';
+        nextRole = 'Chef';
+        nextMood = null;
+      } else if (period === 5) {
+        nextScene = 'counter';
+        nextGuestId = customGuest ? customGuest.id : 'surin';
+        nextRole = 'Eco';
+        nextMood = null;
+        nextFactId = customGuest?.recommendedFactCardIds[0] ?? 'fact-penang-shared';
+      } else if (period === 6) {
+        nextScene = 'counter';
+        nextRole = 'Eco';
+        nextMood = prev.servingHistory.some((s) => s.passedInclusion) ? 'happy' : 'default';
+      }
+
+      return {
+        ...prev,
+        currentPeriod: period,
+        activeScene: nextScene,
+        activeGuestId: nextGuestId,
+        activeRole: nextRole,
+        guestMoodOverride: nextMood,
+        bowlIngredients: [],
+        selectedFactCardId: nextFactId,
+        classGroups: prev.classGroups.map((grp) =>
+          grp.groupCode === '3반-A모둠' ? { ...grp, currentPeriod: period } : grp
+        ),
+      };
+    });
+  };
+
+  const setFreeDemoUnlockAll = (unlock: boolean) => {
     sfx.playPop();
-    setState((prev) => ({ ...prev, currentPeriod: period }));
+    setState((prev) => ({ ...prev, freeDemoUnlockAll: unlock }));
+  };
+
+  const confirmPeriod1Hypothesis = (type: HypothesisType, customStatement?: string) => {
+    setHypothesisType(type, customStatement);
+    setState((prev) => ({ ...prev, period1Confirmed: true }));
+  };
+
+  const submitPeriod2Worksheet: GameStoreValue['submitPeriod2Worksheet'] = (draft) => {
+    const passed =
+      draft.clue1Scale === 'nation_default' &&
+      draft.clue2Scale === 'region_default' &&
+      draft.clue3Scale === 'personal_exception' &&
+      draft.finalBrothDecision === 'forbid-beef';
+
+    const record: Period2WorksheetRecord = {
+      ...draft,
+      passed,
+      completedAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+    };
+    setState((prev) => ({ ...prev, period2Worksheet: record }));
+
+    if (passed) {
+      return {
+        passed: true,
+        message: '정답! [국가 기본값 < 지역·이주 기본값 < 개인 예외] 우선순위로 사골 육수가 차단됩니다!',
+      };
+    }
+    return {
+      passed: false,
+      message:
+        '다시 확인해 보세요! 단서 ① 국가 기본값 · 단서 ② 지역·이주 기본값 · 단서 ③ 개인 예외 · 최종 판정은 사골 금지입니다.',
+    };
   };
 
   const setActiveRole = (role: StudentRoleId) => {
@@ -641,6 +757,8 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       servingHistory: [],
       teacherFlags: [],
       closingProposal: null,
+      period1Confirmed: false,
+      period2Worksheet: null,
     }));
   };
 
@@ -653,6 +771,8 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setPeriod4TimeoutOpen(false);
     setNpcCreatorOpen(false);
     setClosingModalOpen(false);
+    setScrapbookOpen(false);
+    setDetectiveOpen(false);
     setInitialClueMaskedByGuest({});
     setState(fresh);
     try {
@@ -672,10 +792,17 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     period4TimeoutOpen,
     npcCreatorOpen,
     closingModalOpen,
+    scrapbookOpen,
+    detectiveOpen,
     setTeacherBinderOpen,
     setPeriod4TimeoutOpen,
     setNpcCreatorOpen,
     setClosingModalOpen,
+    setScrapbookOpen,
+    setDetectiveOpen,
+    setFreeDemoUnlockAll,
+    confirmPeriod1Hypothesis,
+    submitPeriod2Worksheet,
     setCourseModuleMode,
     submitClosingProposal,
     addCustomGuest,

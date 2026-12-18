@@ -14,6 +14,15 @@ export interface ClosingProposalRecord {
   submittedAt: string;
 }
 
+export interface Period2WorksheetRecord {
+  clue1Scale: RuleScaleLevel;
+  clue2Scale: RuleScaleLevel;
+  clue3Scale: RuleScaleLevel;
+  finalBrothDecision: 'forbid-beef' | 'allow-beef';
+  passed: boolean;
+  completedAt: string;
+}
+
 export type RuleScaleLevel = 'nation_default' | 'region_default' | 'personal_exception';
 
 export type GuestMood = 'default' | 'happy' | 'troubled';

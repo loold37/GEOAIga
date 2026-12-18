@@ -6,10 +6,14 @@ import type { GeoFactCard } from '../../types/game';
 import { CutoutImage } from '../common/CutoutImage';
 
 interface ChefNotebookModalProps {
+  initialTab?: 'coach' | 'facts' | 'stock';
   onClose: () => void;
 }
 
-export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose }) => {
+export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({
+  initialTab = 'coach',
+  onClose,
+}) => {
   const {
     activeGuest,
     activeGuestTurns,
@@ -23,7 +27,7 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
     currentStock,
   } = useGameStore();
 
-  const [tab, setTab] = useState<'coach' | 'facts' | 'stock'>('coach');
+  const [tab, setTab] = useState<'coach' | 'facts' | 'stock'>(initialTab);
   const [scale, setScale] = useState<GeoFactCard['scale']>('지역');
   const [regionTag, setRegionTag] = useState('');
   const [title, setTitle] = useState('');

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { INGREDIENTS, ROLE_DEFINITIONS } from '../../data/seedData';
 import { resolveGuestRules, runEdgeCaseBugBounty } from '../../engine/ruleEngine';
 import { useGameStore } from '../../store/gameStore';
@@ -30,6 +30,8 @@ export const KraftStampRulebook: React.FC = () => {
   const {
     activeGuest,
     activeRole,
+    currentPeriod,
+    freeDemoUnlockAll,
     courseModuleMode,
     toggleRuleStamp,
     addPersonalExceptionStamp,
@@ -48,15 +50,29 @@ export const KraftStampRulebook: React.FC = () => {
   const [formNotice, setFormNotice] = useState<string | null>(null);
   const [bountyRan, setBountyRan] = useState(false);
 
+  useEffect(() => {
+    setFormNotice(null);
+    if (!freeDemoUnlockAll && currentPeriod === 5) {
+      setTab('bounty');
+      setBountyRan(true);
+    } else if (!freeDemoUnlockAll && (currentPeriod === 3 || currentPeriod === 4)) {
+      setTab('rules');
+    }
+  }, [currentPeriod, freeDemoUnlockAll]);
+
   const resolved = resolveGuestRules(activeGuest);
   const personalCount = activeGuest.rules.filter((r) => r.level === 'personal_exception').length;
   const bountyResult = runEdgeCaseBugBounty(activeGuest);
 
-  const isGeoReadOnly = courseModuleMode === 'geo-only';
+  const isPeriod3Locked = !freeDemoUnlockAll && currentPeriod === 3;
 
   const triggerStampMotion = (ruleId: string) => {
-    if (isGeoReadOnly) {
+    if (courseModuleMode === 'geo-only') {
       setFormNotice('지리 단독 모드에서는 규칙 도장이 읽기 전용으로 고정됩니다.');
+      return;
+    }
+    if (isPeriod3Locked) {
+      setFormNotice('3차시 지리 수업에서는 기존 AI 규칙 그대로 첫 영업을 체험합니다! (4차시 정보 수업에서 도장 편집 해금)');
       return;
     }
     setShakingRuleId(ruleId);
@@ -155,9 +171,13 @@ export const KraftStampRulebook: React.FC = () => {
       {/* 헤더 */}
       <div className="flex items-center justify-between pl-3 pr-14">
         <h2 className="font-jua text-base text-[#4a2e1b]">『{activeGuest.nameKo}』 규칙 스탬프북</h2>
-        {isGeoReadOnly ? (
+        {courseModuleMode === 'geo-only' ? (
           <span className="rounded-lg border border-[#4a2e1b] bg-[#e5f0dc] px-2 py-0.5 font-jua text-[10px] text-[#2b4424]">
             지리 단독
+          </span>
+        ) : isPeriod3Locked ? (
+          <span className="rounded-lg border border-[#4a2e1b] bg-[#f4e4cd] px-2 py-0.5 font-jua text-[10px] text-[#6e472b]">
+            🔒 4차시에 편집 해금
           </span>
         ) : courseModuleMode !== 'compact-3p' ? (
           <button
@@ -181,27 +201,31 @@ export const KraftStampRulebook: React.FC = () => {
         >
           ① 도장 ({activeGuest.rules.filter((r) => r.enabled).length}/{activeGuest.rules.length})
         </button>
-        <button
-          type="button"
-          onClick={() => setTab('add')}
-          className={`juice-btn rounded-t-xl border-2 border-b-0 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs ${
-            tab === 'add' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
-          }`}
-        >
-          ② 예외 추가 ({personalCount}/4)
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setTab('bounty');
-            setBountyRan(true);
-          }}
-          className={`juice-btn rounded-t-xl border-2 border-b-0 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs ${
-            tab === 'bounty' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
-          }`}
-        >
-          ③ 검증
-        </button>
+        {!isPeriod3Locked && (
+          <button
+            type="button"
+            onClick={() => setTab('add')}
+            className={`juice-btn rounded-t-xl border-2 border-b-0 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs ${
+              tab === 'add' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
+            }`}
+          >
+            ② 예외 추가 ({personalCount}/4)
+          </button>
+        )}
+        {!isPeriod3Locked && (
+          <button
+            type="button"
+            onClick={() => {
+              setTab('bounty');
+              setBountyRan(true);
+            }}
+            className={`juice-btn rounded-t-xl border-2 border-b-0 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs ${
+              tab === 'bounty' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
+            }`}
+          >
+            ③ 검증
+          </button>
+        )}
       </div>
 
       {/* 바인더 내지 영역 */}

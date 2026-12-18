@@ -13,6 +13,8 @@ export const TeacherClipboardModal: React.FC = () => {
     activeRole,
     customHypothesisText,
     hypothesisType,
+    period1Confirmed,
+    period2Worksheet,
     courseModuleMode,
     setCourseModuleMode,
     closingProposal,
@@ -100,6 +102,25 @@ export const TeacherClipboardModal: React.FC = () => {
         '-',
         '-',
         f.timestamp,
+      ]);
+    }
+
+    if (period2Worksheet) {
+      rows.push([
+        '2차시규칙역추적(개인)',
+        '3반-A모둠',
+        ROLE_DEFINITIONS[activeRole].codeSuffix,
+        '2차시',
+        `가설${hypothesisType}`,
+        '아담(Adam)',
+        `통과:${period2Worksheet.passed ? 'Y' : 'N'} | 육수판단:${period2Worksheet.finalBrothDecision}`.replace(
+          /"/g,
+          '""'
+        ),
+        '-',
+        '-',
+        '-',
+        period2Worksheet.completedAt,
       ]);
     }
 
@@ -440,9 +461,17 @@ export const TeacherClipboardModal: React.FC = () => {
                 <div className="rounded-2xl border-2 border-[#4a2e1b] bg-white p-3.5">
                   <h4 className="font-jua text-sm text-[#5e8c52]">지리 수업 산출물 (1~3차시)</h4>
                   <ul className="mt-2 space-y-1.5 text-xs text-[#4a2e1b]">
-                    <li>• <strong>모둠 가설({hypothesisType}):</strong> {customHypothesisText}</li>
-                    <li>• <strong>승인 지리 팩트:</strong> {approvedFacts.length}건</li>
-                    <li>• <strong>관찰:</strong> 국가 코드 단정으로 해안 어식·숨은 육수 오판 발생</li>
+                    <li>
+                      • <strong>1차시 가설({hypothesisType}):</strong> {customHypothesisText}{' '}
+                      <span className="font-jua text-[#2f6f3e]">
+                        {period1Confirmed ? '[도장 확정됨]' : '[미확정]'}
+                      </span>
+                    </li>
+                    <li>
+                      • <strong>2차시 아담 역추적:</strong>{' '}
+                      {period2Worksheet?.passed ? '통과 완료 ✓' : '실습 대기 중'}
+                    </li>
+                    <li>• <strong>3차시 승인 지리 팩트:</strong> {approvedFacts.length}건</li>
                   </ul>
                 </div>
 

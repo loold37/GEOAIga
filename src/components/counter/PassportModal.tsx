@@ -70,14 +70,14 @@ export const PassportModal: React.FC<PassportModalProps> = ({ onClose }) => {
               </div>
             </div>
 
-            {/* 보딩패스 티켓 스트립 */}
+            {/* 보딩패스 경로 스트립 (불필요한 편명·게이트 번호 제거, 출발-환승-도착 지리 경로만 강조) */}
             <div className="mt-3.5 rounded-xl border-2 border-[#4a2e1b] bg-[#e3eff4] p-3.5 shadow-[0_2px_0_#4a2e1b]">
               <div className="flex items-center justify-between border-b border-dashed border-[#4a2e1b]/40 pb-1.5">
                 <span className="font-jua text-xs tracking-wide text-[#2d526b]">
-                  BOARDING PASS · {activeGuest.flightNo}
+                  TRANSIT ROUTE · 이동 경로 단서
                 </span>
                 <span className="rounded bg-[#4a2e1b] px-2 py-0.5 font-jua text-xs text-[#fcf4e4]">
-                  {activeGuest.boardingGate}
+                  환승 체류
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between text-center">

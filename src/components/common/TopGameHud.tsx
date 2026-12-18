@@ -9,14 +9,14 @@ import {
 import { useGameStore } from '../../store/gameStore';
 import type { StudentRoleId } from '../../types/game';
 
-const PERIOD_LABELS: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
-  1: '1차시',
-  2: '2차시',
-  3: '3차시',
-  4: '4차시',
-  5: '5차시',
-  6: '6차시',
-};
+const PERIOD_TABS: { period: 1 | 2 | 3 | 4 | 5 | 6; label: string; subject: '지리' | '정보' }[] = [
+  { period: 1, label: '1·가설', subject: '지리' },
+  { period: 2, label: '2·역추적', subject: '정보' },
+  { period: 3, label: '3·첫영업', subject: '지리' },
+  { period: 4, label: '4·AI설계', subject: '정보' },
+  { period: 5, label: '5·바운티', subject: '정보' },
+  { period: 6, label: '6·해결안', subject: '지리' },
+];
 
 export const TopGameHud: React.FC = () => {
   const {
@@ -40,6 +40,11 @@ export const TopGameHud: React.FC = () => {
     setNpcCreatorOpen,
     setClosingModalOpen,
     courseModuleMode,
+    freeDemoUnlockAll,
+    setFreeDemoUnlockAll,
+    hypothesisType,
+    period1Confirmed,
+    period2Worksheet,
     teacherFlags,
     resetDemoInOneSecond,
   } = useGameStore();
@@ -67,103 +72,158 @@ export const TopGameHud: React.FC = () => {
     setApiPopoverOpen(false);
   };
 
-  return (
-    <header className="relative z-40 flex h-[66px] w-full items-center justify-between border-b-[3.5px] border-[#4a2e1b] bg-[#f5e3c3] px-3.5 shadow-[0_3px_0_rgba(74,46,27,0.22)]">
-      {/* 좌측: 차시·역할 순환 명패 & 손님 선택 */}
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-1 shadow-[0_2px_0_#4a2e1b]">
-          <span className="font-jua text-sm tracking-tight text-[#754422]">World Kitchen</span>
-          <select
-            aria-label="차시 선택"
-            value={currentPeriod}
-            onChange={(e) => setCurrentPeriod(Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6)}
-            className="rounded-md border border-[#4a2e1b]/40 bg-[#f7ebd2] px-1.5 py-0.5 font-jua text-xs text-[#4a2e1b] focus:outline-none"
-          >
-            {([1, 2, 3, 4, 5, 6] as const).map((p) => (
-              <option key={p} value={p}>
-                {PERIOD_LABELS[p]}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="4역할 순환 코드"
-            value={activeRole}
-            onChange={(e) => setActiveRole(e.target.value as StudentRoleId)}
-            className="rounded-md border border-[#4a2e1b]/40 bg-[#e8f0dc] px-1.5 py-0.5 font-jua text-xs text-[#35532d] focus:outline-none"
-            title={ROLE_DEFINITIONS[activeRole].duty}
-          >
-            {(['Gate', 'Geo', 'Chef', 'Eco'] as const).map((r) => (
-              <option key={r} value={r}>
-                {ROLE_DEFINITIONS[r].codeSuffix}
-              </option>
-            ))}
-          </select>
-        </div>
+  const showGuestSwitcher =
+    freeDemoUnlockAll || currentPeriod === 3 || currentPeriod === 4 || currentPeriod === 5;
+  const showNpcDesignBtn =
+    (freeDemoUnlockAll || currentPeriod === 4 || currentPeriod === 5) &&
+    courseModuleMode !== 'geo-only' &&
+    courseModuleMode !== 'compact-3p';
+  const showKitchenToggle =
+    freeDemoUnlockAll || (currentPeriod >= 3 && currentPeriod <= 5);
+  const showClosingBtn =
+    freeDemoUnlockAll || currentPeriod === 3 || currentPeriod === 5 || currentPeriod === 6;
 
-        {/* 환승 손님 전환 + 새 손님 설계 */}
-        <div className="flex items-center gap-1 rounded-xl border-2 border-[#4a2e1b] bg-[#ebd2ad] p-0.5 shadow-[0_2px_0_#4a2e1b]">
-          {guests.map((g) => {
-            const isSelected = g.id === activeGuest.id;
+  return (
+    <header className="relative z-40 flex h-[66px] w-full shrink-0 items-center justify-between gap-2 whitespace-nowrap border-b-[3.5px] border-[#4a2e1b] bg-[#f5e3c3] px-3 shadow-[0_3px_0_rgba(74,46,27,0.22)]">
+      {/* 좌측: 1~6차시 직관 탭 + 자유모드 토글 + 역할 코드 */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
+          {PERIOD_TABS.map((item) => {
+            const active = currentPeriod === item.period;
             return (
               <button
-                key={g.id}
+                key={item.period}
                 type="button"
-                onClick={() => selectGuest(g.id)}
-                className={`juice-btn rounded-lg px-2 py-1 font-jua text-xs transition-colors ${
-                  isSelected
-                    ? 'border border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4]'
-                    : 'text-[#4a2e1b] hover:bg-[#fcf4e4]/60'
+                onClick={() => setCurrentPeriod(item.period)}
+                title={`${item.period}차시 (${item.subject} 교사)`}
+                className={`juice-btn shrink-0 whitespace-nowrap rounded-lg px-2 py-1 font-jua text-xs transition-all ${
+                  active
+                    ? item.subject === '지리'
+                      ? 'border border-[#4a2e1b] bg-[#5e8c52] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                      : 'border border-[#4a2e1b] bg-[#3c688c] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                    : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
                 }`}
               >
-                {g.nameKo.split(' ')[0]}
+                {item.label}
               </button>
             );
           })}
-          {courseModuleMode !== 'geo-only' && courseModuleMode !== 'compact-3p' && (
-            <button
-              type="button"
-              onClick={() => setNpcCreatorOpen(true)}
-              className="juice-btn rounded-lg bg-[#fff4d6] px-2 py-1 font-jua text-xs text-[#754422] hover:bg-white"
-            >
-              + 손님 설계
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setFreeDemoUnlockAll(!freeDemoUnlockAll)}
+            title="시연용 전체 소품·화면 잠금 해제 토글"
+            className={`juice-btn ml-0.5 shrink-0 whitespace-nowrap rounded-lg border px-2 py-1 font-jua text-[11px] transition-colors ${
+              freeDemoUnlockAll
+                ? 'border-[#4a2e1b] bg-[#f7d479] text-[#4a2e1b]'
+                : 'border-[#4a2e1b]/35 bg-[#f4ead5] text-[#754422]'
+            }`}
+          >
+            {freeDemoUnlockAll ? '전체열기 ON' : '전체열기'}
+          </button>
         </div>
+
+        <select
+          aria-label="4역할 순환 코드"
+          value={activeRole}
+          onChange={(e) => setActiveRole(e.target.value as StudentRoleId)}
+          className="rounded-xl border-2 border-[#4a2e1b] bg-[#e8f0dc] px-2 py-1 font-jua text-xs text-[#35532d] shadow-[0_2px_0_#4a2e1b] focus:outline-none"
+          title={`${ROLE_DEFINITIONS[activeRole].codeSuffix} · ${ROLE_DEFINITIONS[activeRole].duty}`}
+        >
+          {(['Gate', 'Geo', 'Chef', 'Eco'] as const).map((r) => (
+            <option key={r} value={r}>
+              {r} 역할
+            </option>
+          ))}
+        </select>
+
+        {/* 실습기(3~5차시) 또는 자유모드에서만 손님 전환 탭 표시 */}
+        {showGuestSwitcher && (
+          <div className="flex items-center gap-1 rounded-xl border-2 border-[#4a2e1b] bg-[#ebd2ad] p-0.5 shadow-[0_2px_0_#4a2e1b]">
+            {guests.map((g) => {
+              const isSelected = g.id === activeGuest.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => selectGuest(g.id)}
+                  className={`juice-btn rounded-lg px-2 py-1 font-jua text-xs transition-colors ${
+                    isSelected
+                      ? 'border border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4]'
+                      : 'text-[#4a2e1b] hover:bg-[#fcf4e4]/60'
+                  }`}
+                >
+                  {g.nameKo.split(' ')[0]}
+                </button>
+              );
+            })}
+            {showNpcDesignBtn && (
+              <button
+                type="button"
+                onClick={() => setNpcCreatorOpen(true)}
+                className="juice-btn rounded-lg bg-[#fff4d6] px-2 py-1 font-jua text-xs text-[#754422] hover:bg-white"
+              >
+                +설계
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* 중앙: 간결한 3대 지수 칩 */}
-      <div
-        className="flex items-center gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 shadow-[0_2px_0_#4a2e1b]"
-        title="성적 미반영 학습 피드백 지표"
-      >
-        <div className="flex items-center gap-2 text-xs font-bold">
-          <span className="font-jua text-[#b54926]">포용 {inclusionVal}</span>
+      {/* 중앙: 준비기(1~2차시)는 탐구 상태 배지, 영업·결산기(3~6차시)는 3대 지수 칩 */}
+      {!freeDemoUnlockAll && currentPeriod === 1 ? (
+        <div className="flex items-center gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]">
+          <span className="text-[#5e8c52]">준비기 1차시</span>
           <span className="text-[#4a2e1b]/30">·</span>
-          <span className="font-jua text-[#3f7542]">친환경 {wasteVal}</span>
-          <span className="text-[#4a2e1b]/30">·</span>
-          <span className="font-jua text-[#3c688c]">근거 {geoVal}</span>
-          <span className="text-[#4a2e1b]/30">·</span>
-          <span className="font-jua text-[#754422]">토큰 {remainingTokens}/5</span>
+          <span>가설 {hypothesisType} {period1Confirmed ? '✓ 확정됨' : '설정 전'}</span>
         </div>
-      </div>
+      ) : !freeDemoUnlockAll && currentPeriod === 2 ? (
+        <div className="flex items-center gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]">
+          <span className="text-[#3c688c]">준비기 2차시</span>
+          <span className="text-[#4a2e1b]/30">·</span>
+          <span>
+            아담 역추적 {period2Worksheet?.passed ? '✓ 통과' : '실습 대기'} · 토큰 {remainingTokens}/5
+          </span>
+        </div>
+      ) : (
+        <div
+          className="flex items-center gap-1.5 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-1 shadow-[0_2px_0_#4a2e1b]"
+          title="성적 미반영 학습 피드백 지표"
+        >
+          <div className="flex items-center gap-1.5 text-xs font-bold">
+            <span className="font-jua text-[#b54926]">포용 {inclusionVal}</span>
+            <span className="text-[#4a2e1b]/30">·</span>
+            <span className="font-jua text-[#3f7542]">친환경 {wasteVal}</span>
+            <span className="text-[#4a2e1b]/30">·</span>
+            <span className="font-jua text-[#3c688c]">근거 {geoVal}</span>
+            <span className="text-[#4a2e1b]/30">·</span>
+            <span className="font-jua text-[#754422]">토큰 {remainingTokens}/5</span>
+          </div>
+        </div>
+      )}
 
-      {/* 우측: 간결한 컨트롤 버튼들 */}
+      {/* 우측: 차시별 활성 컨트롤 버튼들 */}
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setActiveScene(activeScene === 'counter' ? 'kitchen' : 'counter')}
-          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
-        >
-          {activeScene === 'counter' ? '주방 →' : '← 카운터'}
-        </button>
+        {showKitchenToggle && (
+          <button
+            type="button"
+            onClick={() => setActiveScene(activeScene === 'counter' ? 'kitchen' : 'counter')}
+            className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
+          >
+            {activeScene === 'counter' ? '주방 →' : '← 카운터'}
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => setClosingModalOpen(true)}
-          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#d96b43] px-2.5 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
-        >
-          마감
-        </button>
+        {showClosingBtn && (
+          <button
+            type="button"
+            onClick={() => setClosingModalOpen(true)}
+            className={`juice-btn rounded-xl border-2 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b] ${
+              currentPeriod === 6 ? 'bg-[#3f7542]' : 'bg-[#d96b43]'
+            }`}
+          >
+            마감
+          </button>
+        )}
 
         <div className="relative">
           <button

@@ -3,6 +3,8 @@ import { ClosingProposalModal } from './components/closing/ClosingProposalModal'
 import { TopGameHud } from './components/common/TopGameHud';
 import { CounterScene } from './components/counter/CounterScene';
 import { KitchenScene } from './components/kitchen/KitchenScene';
+import { Period1ScrapbookModal } from './components/period/Period1ScrapbookModal';
+import { Period2DetectiveModal } from './components/period/Period2DetectiveModal';
 import { NpcCreatorModal } from './components/studio/NpcCreatorModal';
 import { Period4TimeoutModal } from './components/teacher/Period4TimeoutModal';
 import { TeacherClipboardModal } from './components/teacher/TeacherClipboardModal';
@@ -55,7 +57,9 @@ const GameStageInner: React.FC = () => {
           </div>
         </div>
 
-        {/* 모달들: AI 손님 설계 수첩 + 마감 정산/해결안 + 교사용 클립보드 + 4차시 타임아웃 */}
+        {/* 모달들: 1·2차시 보드 + AI 손님 설계 수첩 + 마감 정산/해결안 + 교사용 클립보드 + 4차시 타임아웃 */}
+        <Period1ScrapbookModal />
+        <Period2DetectiveModal />
         <NpcCreatorModal />
         <ClosingProposalModal />
         <TeacherClipboardModal />
