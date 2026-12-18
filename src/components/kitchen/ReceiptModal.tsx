@@ -30,14 +30,9 @@ export const ReceiptModal: React.FC = () => {
         className="animate-receipt-up paper-surface ink-border relative flex max-h-[90%] w-full max-w-xl flex-col overflow-hidden rounded-[22px] p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 상단 영수증 톱니 점선 장식 */}
-        <div className="mb-3 border-b-2 border-dashed border-[#4a2e1b]/40 pb-2 text-center">
-          <p className="font-jua text-xs tracking-widest text-[#8c5830]">
-            WORLD KITCHEN · TRANSIT LOUNGE RECEIPT
-          </p>
-          <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
-            환승 라운지 한 접시 정산 영수증
-          </h3>
+        {/* 상단 영수증 헤더 */}
+        <div className="mb-2.5 border-b-2 border-dashed border-[#4a2e1b]/40 pb-2 text-center">
+          <h3 className="font-jua text-lg text-[#4a2e1b]">환승 라운지 영수증</h3>
         </div>
 
         <div className="cozy-scroll flex-1 space-y-3 overflow-y-auto pr-1">
@@ -133,9 +128,7 @@ export const ReceiptModal: React.FC = () => {
               )}
             </div>
 
-            <p className="mb-1.5 font-jua text-xs text-[#4a2e1b]">
-              규칙 엔진 판정 내역 (LLM 개입 0% · 순수 함수 검증)
-            </p>
+            <p className="mb-1.5 font-jua text-xs text-[#4a2e1b]">판정 내역</p>
             <ul className="space-y-1 text-[11px]">
               {latestReceipt.reasoningLines.map((line) => (
                 <li key={line.step} className="flex items-start gap-1.5 leading-snug text-[#4a2e1b]">
@@ -158,9 +151,8 @@ export const ReceiptModal: React.FC = () => {
             </ul>
           </div>
 
-          {/* 성적 미반영 원칙 명시 배지 */}
-          <div className="rounded-xl border-2 border-dashed border-[#4a2e1b] bg-[#f5e6c8] px-3 py-2 text-center text-[11px] font-bold text-[#4a2e1b]">
-            ※ 교육 평가 원칙: 본 영수증의 게임 점수는 교과 성적에 절대 반영되지 않으며(gradedInCourse: false), 1차시 모둠 가설 검증과 6차시 서술형 성찰 근거로만 사용됩니다.
+          <div className="text-center font-gaegu text-xs font-bold text-[#6e472b]">
+            * 본 점수는 성적에 반영되지 않는 학습 피드백입니다.
           </div>
         </div>
 
@@ -171,7 +163,7 @@ export const ReceiptModal: React.FC = () => {
             onClick={dismissLatestReceipt}
             className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
           >
-            스탬프북 수정 · 재조리하기
+            다시 조리하기
           </button>
           <button
             type="button"
@@ -182,7 +174,7 @@ export const ReceiptModal: React.FC = () => {
             }}
             className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
           >
-            다음 손님({nextGuest.nameKo}) 맞이하기 →
+            다음 손님 ({nextGuest.nameKo}) →
           </button>
         </div>
       </div>

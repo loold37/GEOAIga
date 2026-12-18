@@ -168,9 +168,9 @@ export const TeacherClipboardModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* 상단 황동 메탈 클립 장식 & 교사 액션 바 */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[3px] border-[#4a2e1b] bg-[#f4dfbe] px-4 py-2.5 shadow-[0_4px_0_#4a2e1b]">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[3px] border-[#4a2e1b] bg-[#f4dfbe] px-4 py-2 shadow-[0_4px_0_#4a2e1b]">
           <div className="flex items-center gap-3">
-            <div className="h-12 w-12 shrink-0">
+            <div className="h-11 w-11 shrink-0">
               <CutoutImage
                 src="/assets/prop-wooden-clipboard.webp"
                 alt="교사용 원목 클립보드"
@@ -178,17 +178,10 @@ export const TeacherClipboardModal: React.FC = () => {
               />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-md bg-[#4a2e1b] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
-                  교사 보조 클립보드 &amp; 인수인계 바인더
-                </span>
-                <span className="font-gaegu text-sm font-bold text-[#9f2b1e]">
-                  ★ AI 자동 채점·성적 산출 절대 금지 (과정형 관찰 전용)
-                </span>
-              </div>
-              <h2 className="font-jua text-lg text-[#4a2e1b]">
-                세계시민과 지리(1·3·6차시) × 인공지능 기초(2·4·5차시) 교대 수업 차트
-              </h2>
+              <h2 className="font-jua text-base text-[#4a2e1b]">교사 보조 클립보드 · 차시 인수인계 차트</h2>
+              <p className="font-gaegu text-xs font-bold text-[#9f2b1e]">
+                * 과정형 관찰 전용 (AI 자동 성적 산출 금지)
+              </p>
             </div>
           </div>
 
@@ -200,31 +193,31 @@ export const TeacherClipboardModal: React.FC = () => {
                 setTeacherBinderOpen(false);
                 setPeriod4TimeoutOpen(true);
               }}
-              className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-3.5 py-1.5 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
+              className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-3 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
             >
-              ⏸ 4차시 교사 타임아웃 발동
+              ⏸ 4차시 타임아웃
             </button>
             <button
               type="button"
               onClick={() => setTeacherBinderOpen(false)}
-              className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1.5 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
+              className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
             >
-              학생 게임으로 복귀 ✕
+              닫기 ✕
             </button>
           </div>
         </div>
 
-        {/* 우측/상단 색지 인덱스 탭 4종 */}
+        {/* 상단 색지 인덱스 탭 4종 */}
         <div className="flex gap-1.5 px-2">
           {[
-            { id: 'groups', label: '① 학급 모둠 현황 차트', color: 'bg-[#fcf4e4]' },
+            { id: 'groups', label: '① 모둠 현황', color: 'bg-[#fcf4e4]' },
             {
               id: 'flags',
-              label: `② 편향·신고 검수 대기열 (${pendingFlags.length})`,
+              label: `② 편향·신고 (${pendingFlags.length})`,
               color: 'bg-[#fde5dc]',
             },
-            { id: 'handover', label: '③ 지리→정보 자동 인수인계 카드', color: 'bg-[#e3efd9]' },
-            { id: 'csv', label: '④ 평가 윤리 & 비식별 CSV·파기', color: 'bg-[#f7e8c6]' },
+            { id: 'handover', label: '③ 지리→정보 인수인계', color: 'bg-[#e3efd9]' },
+            { id: 'csv', label: '④ 비식별 CSV · 파기', color: 'bg-[#f7e8c6]' },
           ].map((t) => (
             <button
               key={t.id}
@@ -318,65 +311,58 @@ export const TeacherClipboardModal: React.FC = () => {
             </div>
           )}
 
-          {/* 탭 ②: 과잉일반화·신고 대사 고무도장 승인/윤리 안건 대기열 */}
+          {/* 탭 ②: 과잉일반화·신고 대사 검수 */}
           {activeTab === 'flags' && (
             <div className="space-y-2.5">
-              <div className="rounded-xl border-2 border-[#b93829]/50 bg-[#fde8e4] px-3.5 py-2 text-xs font-bold text-[#8d2519]">
-                빨간 색연필 점검표: 학생이 입력한 과잉일반화 어구(&ldquo;모든/항상/절대&rdquo;) 및 AI 편향 의심 `[신고/점검]` 대사가 실시간으로 모입니다. 도장을 찍어 승인하거나 `[12인기03-04]` 인공지능 윤리 토의 안건으로 전환하세요.
-              </div>
-
               {teacherFlags.length === 0 ? (
                 <div className="rounded-2xl border-2 border-dashed border-[#4a2e1b]/30 p-8 text-center font-jua text-sm text-[#6e472b]">
-                  현재 대기 중인 점검 플래그가 없습니다.
+                  대기 중인 점검 항목이 없습니다.
                 </div>
               ) : (
                 teacherFlags.map((flag) => (
                   <div
                     key={flag.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#4a2e1b] bg-white p-3.5"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#4a2e1b] bg-white p-3"
                   >
-                    <div className="max-w-2xl space-y-1">
+                    <div className="max-w-xl space-y-0.5">
                       <div className="flex items-center gap-2">
                         <span className="rounded bg-[#4a2e1b] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
-                          {flag.roleCode} ({flag.period}차시)
+                          {flag.roleCode}
                         </span>
                         <span className="rounded border border-[#b93829] bg-[#fde8e4] px-2 py-0.5 font-jua text-[11px] text-[#b93829]">
                           {flag.kind === 'overgeneralization'
-                            ? '과잉일반화 감지'
+                            ? '과잉일반화'
                             : flag.kind === 'reported_utterance'
-                            ? '학생 편향 신고 대사'
-                            : '안전 필터 차단'}
+                            ? '편향 신고'
+                            : '안전 차단'}
                         </span>
-                        <span className="text-[11px] text-[#6e472b]">{flag.timestamp}</span>
                       </div>
-                      <p className="font-jua text-sm text-[#4a2e1b]">{flag.content}</p>
-                      <p className="font-gaegu text-sm font-bold text-[#b93829]">
-                        ✎ 교사 메모: {flag.reason}
-                      </p>
+                      <p className="font-jua text-xs text-[#4a2e1b]">{flag.content}</p>
+                      <p className="font-gaegu text-xs font-bold text-[#b93829]">✎ {flag.reason}</p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => updateTeacherFlagStatus(flag.id, 'approved')}
-                        className={`juice-btn rounded-xl border-2 px-3 py-1.5 font-jua text-xs ${
+                        className={`juice-btn rounded-xl border-2 px-2.5 py-1 font-jua text-xs ${
                           flag.status === 'approved'
                             ? 'border-[#2f6f3e] bg-[#2f6f3e] text-[#fcf4e4]'
                             : 'border-[#2f6f3e] bg-[#e5f5e8] text-[#2f6f3e]'
                         }`}
                       >
-                        {flag.status === 'approved' ? '수정 승인됨 ✓' : '수정 확인 승인 쾅!'}
+                        {flag.status === 'approved' ? '승인됨 ✓' : '승인 쾅!'}
                       </button>
                       <button
                         type="button"
                         onClick={() => updateTeacherFlagStatus(flag.id, 'held_for_ethics')}
-                        className={`juice-btn rounded-xl border-2 px-3 py-1.5 font-jua text-xs ${
+                        className={`juice-btn rounded-xl border-2 px-2.5 py-1 font-jua text-xs ${
                           flag.status === 'held_for_ethics'
                             ? 'border-[#b93829] bg-[#b93829] text-[#fcf4e4]'
                             : 'border-[#b93829] bg-[#fde8e4] text-[#b93829]'
                         }`}
                       >
-                        {flag.status === 'held_for_ethics' ? '윤리 안건 상정됨' : '윤리 토의 상정 쾅!'}
+                        {flag.status === 'held_for_ethics' ? '안건 상정됨' : '윤리 안건'}
                       </button>
                     </div>
                   </div>
@@ -385,114 +371,73 @@ export const TeacherClipboardModal: React.FC = () => {
             </div>
           )}
 
-          {/* 탭 ③: 지리 교사 → 정보 교사 차시 교대 자동 인수인계 차트 */}
+          {/* 탭 ③: 지리 → 정보 자동 인수인계 */}
           {activeTab === 'handover' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-2xl border-2 border-[#4a2e1b] bg-[#e5f0dc] px-4 py-3">
-                <div>
-                  <span className="rounded bg-[#35532d] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
-                    단독 교대 입실형 융합 수업 핵심 장치
-                  </span>
-                  <h3 className="mt-1 font-jua text-base text-[#2b4424]">
-                    3차시(세계시민과 지리) → 4차시(인공지능 기초·정보) 자동 인수인계서
-                  </h3>
-                </div>
+              <div className="flex items-center justify-between rounded-2xl border-2 border-[#4a2e1b] bg-[#e5f0dc] px-4 py-2.5">
+                <h3 className="font-jua text-sm text-[#2b4424]">
+                  3차시(지리) → 4차시(정보) 인수인계 요약
+                </h3>
                 <button
                   type="button"
                   onClick={handleCopyHandover}
-                  className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-3.5 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+                  className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-3 py-1.5 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
                 >
-                  인수인계 차트 복사하기
+                  요약 복사
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5">
-                <div className="rounded-2xl border-2 border-[#4a2e1b] bg-white p-4">
-                  <h4 className="font-jua text-sm text-[#5e8c52]">
-                    [지리 교사 인계 완료] 1~3차시 학급 탐구 산출물
-                  </h4>
-                  <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#4a2e1b]">
-                    <li>
-                      • <strong>3반-A모둠 수립 가설({hypothesisType}):</strong> {customHypothesisText}
-                    </li>
-                    <li>
-                      • <strong>학급 공용 DB 승인 지리 팩트:</strong> 총 {approvedFacts.length}건 검증 완료 (
-                      {approvedFacts.map((f) => f.regionTag).join(' · ')})
-                    </li>
-                    <li>
-                      • <strong>Day 1 운영 관찰:</strong> 여권 국적 코드(IND/GBR)만 보고 메뉴를 고를 때 해안 어식 문화 및 숨은 육수 오판이 집중 발생함
-                    </li>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border-2 border-[#4a2e1b] bg-white p-3.5">
+                  <h4 className="font-jua text-sm text-[#5e8c52]">지리 수업 산출물 (1~3차시)</h4>
+                  <ul className="mt-2 space-y-1.5 text-xs text-[#4a2e1b]">
+                    <li>• <strong>모둠 가설({hypothesisType}):</strong> {customHypothesisText}</li>
+                    <li>• <strong>승인 지리 팩트:</strong> {approvedFacts.length}건</li>
+                    <li>• <strong>관찰:</strong> 국가 코드 단정으로 해안 어식·숨은 육수 오판 발생</li>
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border-2 border-[#4a2e1b] bg-white p-4">
-                  <h4 className="font-jua text-sm text-[#d96b43]">
-                    [정보 교사 인수 사항] 4~5차시 규칙 공방 지도 포인트
-                  </h4>
-                  <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#4a2e1b]">
-                    <li>
-                      • <strong>노코드 디버깅 목표:</strong> `국가 기본값 &lt; 지역 기본값 &lt; 개인 예외` 계층 우선순위 스탬프 패치 실습
-                    </li>
-                    <li>
-                      • <strong>1인 1예외 규칙 확인:</strong> 모둠원 4인이 각자 역할 코드(`Gate/Geo/Chef/Eco`)로 예외 도장을 1개씩 설계하도록 안내
-                    </li>
-                    <li>
-                      • <strong>윤리·환각 토의 안건({pendingFlags.length}건):</strong> 학생이 신고한 편향 대사 및 과잉일반화 플래그를 수업 도입 3분 토의 자료로 활용
-                    </li>
+                <div className="rounded-2xl border-2 border-[#4a2e1b] bg-white p-3.5">
+                  <h4 className="font-jua text-sm text-[#d96b43]">정보 수업 과제 (4~5차시)</h4>
+                  <ul className="mt-2 space-y-1.5 text-xs text-[#4a2e1b]">
+                    <li>• <strong>스탬프 패치:</strong> 국가 &lt; 지역 &lt; 개인 예외 우선순위 적용</li>
+                    <li>• <strong>1인 1예외:</strong> 역할 코드별 개인 예외 도장 설계</li>
+                    <li>• <strong>윤리 안건:</strong> 대기 {pendingFlags.length}건 도입 토의</li>
                   </ul>
                 </div>
               </div>
             </div>
           )}
 
-          {/* 탭 ④: AI 성적 산출 금지 원칙 & 비식별 CSV 내보내기 · 학기 말 일괄 파기 */}
+          {/* 탭 ④: 비식별 CSV & 일괄 파기 */}
           {activeTab === 'csv' && (
             <div className="space-y-3">
-              <div className="rounded-2xl border-[3px] border-[#b93829] bg-[#fde8e4] p-4">
-                <h3 className="font-jua text-base text-[#9f2b1e]">
-                  교육 평가 윤리 및 개인정보 보호 가드레일 (필수 준수)
-                </h3>
-                <ul className="mt-1.5 space-y-1 text-xs font-bold leading-relaxed text-[#5c231b]">
-                  <li>
-                    1. 본 웹게임의 포용·폐기·지리 근거 점수 및 AI 로그를 활용해 학생 성적·등급을 자동 산출하는 것을 엄격히 금지합니다 (`gradedInCourse: false`).
-                  </li>
-                  <li>
-                    2. 학생 실명·학번·연락처는 입력 즉시 정규식으로 마스킹되며, 모든 기록은 `3반-A모둠-Gate` 형식의 순환 역할 코드로만 저장됩니다.
-                  </li>
-                  <li>
-                    3. Groq API 연동 시 무학습(Zero Data Retention) 엔드포인트만 호출하며, 수업 종료 시 아래 버튼으로 브라우저 내 로그를 즉시 일괄 파기합니다.
-                  </li>
-                </ul>
+              <div className="rounded-2xl border-2 border-[#b93829] bg-[#fde8e4] p-3.5 text-xs font-bold text-[#5c231b]">
+                • AI 점수 성적 미반영 (`gradedInCourse: false`) · 실명/연락처 자동 마스킹 · Groq ZDR 무학습
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#4a2e1b] bg-white p-4">
-                <div className="text-xs text-[#4a2e1b]">
-                  <p className="font-jua text-sm">
-                    현재 보관 중인 비식별 세션 기록: 서빙 정산 {servingHistory.length}건 · 점검 플래그{' '}
-                    {teacherFlags.length}건
-                  </p>
-                  <p className="mt-0.5 text-[#6e472b]">
-                    내보낸 CSV 파일은 6차시 교사 직접 루브릭 관찰 및 피드백 참고용으로만 활용하세요.
-                  </p>
-                </div>
+                <p className="font-jua text-sm text-[#4a2e1b]">
+                  비식별 기록: 서빙 {servingHistory.length}건 · 플래그 {teacherFlags.length}건
+                </p>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleExportAnonymizedCsv}
-                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-4 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-3.5 py-1.5 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
                   >
-                    비식별 관찰 로그 CSV 다운로드
+                    CSV 다운로드
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       purgeAllLogs();
-                      setBannerNotice('수업 종료 후 모든 인터뷰·정산·플래그 로그가 브라우저에서 일괄 파기되었습니다.');
+                      setBannerNotice('모든 로그가 일괄 파기되었습니다.');
                     }}
-                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#b93829] px-4 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#b93829] px-3.5 py-1.5 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
                   >
-                    전체 로그 일괄 파기 도장 쾅!
+                    일괄 파기 쾅!
                   </button>
                 </div>
               </div>

@@ -99,32 +99,29 @@ export const PassportModal: React.FC<PassportModalProps> = ({ onClose }) => {
             </div>
           </div>
 
-          <p className="mt-3 rounded-lg bg-[#4a2e1b]/8 px-3 py-2 font-gaegu text-base font-bold text-[#6e3f1d]">
-            탐구 팁: 여권의 &lsquo;국적&rsquo; 칸만 보고 단정하지 말고, 출발 공항의 기후·지리와 개인 사연을 질문 토큰으로 확인하세요!
+          <p className="mt-3 rounded-lg bg-[#4a2e1b]/8 px-3 py-1.5 font-gaegu text-sm font-bold text-[#6e3f1d]">
+            국적만 보지 말고 출발 공항과 개인 사연을 함께 확인하세요!
           </p>
         </div>
 
-        {/* 우측: 1차시 모둠 문제 정의·가설 카드 연동 패널 */}
+        {/* 우측: 1차시 모둠 가설 카드 */}
         <div className="kraft-surface ink-border col-span-5 flex flex-col justify-between rounded-2xl p-5">
           <div>
             <div className="mb-2 flex items-center justify-between">
               <span className="rounded-md border border-[#4a2e1b] bg-[#fcf4e4] px-2 py-0.5 font-jua text-xs text-[#4a2e1b]">
-                1차시 학생 주도 문제 정의 연동
+                1차시 모둠 가설
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-0.5 font-jua text-xs"
               >
-                닫기 ✕
+                ✕
               </button>
             </div>
-            <h4 className="font-jua text-lg text-[#4a2e1b]">우리 모둠 공항 식탁 가설 카드</h4>
-            <p className="mt-0.5 text-xs text-[#5d3a22]">
-              선택한 문제 유형(A~D)에 따라 3~5차시 중점 검증 지표와 교사 인수인계 카드가 실시간 연동됩니다.
-            </p>
+            <h4 className="font-jua text-lg text-[#4a2e1b]">탐구 가설 선택 (A~D)</h4>
 
-            <div className="mt-3 space-y-1.5">
+            <div className="mt-2.5 space-y-1.5">
               {(['A', 'B', 'C', 'D'] as const).map((t) => {
                 const preset = HYPOTHESIS_PRESETS[t];
                 const active = hypothesisType === t;
@@ -133,7 +130,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({ onClose }) => {
                     key={t}
                     type="button"
                     onClick={() => handleSelectHypothesis(t)}
-                    className={`juice-btn w-full rounded-xl border-2 p-2.5 text-left transition-colors ${
+                    className={`juice-btn w-full rounded-xl border-2 p-2 text-left transition-colors ${
                       active
                         ? 'border-[#4a2e1b] bg-[#fcf4e4] shadow-[0_2px_0_#4a2e1b]'
                         : 'border-[#4a2e1b]/35 bg-[#fcf4e4]/55 hover:bg-[#fcf4e4]/80'
@@ -143,20 +140,19 @@ export const PassportModal: React.FC<PassportModalProps> = ({ onClose }) => {
                       <span className="font-jua text-xs text-[#4a2e1b]">{preset.shortTitle}</span>
                       {activeGuest.targetHypothesis === t && (
                         <span className="rounded bg-[#d96b43] px-1.5 py-0.5 font-jua text-[10px] text-white">
-                          현재 손님 추천
+                          추천
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#6e472b]">중점 지표: {preset.focusMetricLabel}</div>
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-3">
-              <label className="font-jua text-xs text-[#4a2e1b]">모둠 가설 문장 (자유 수정 가능)</label>
+            <div className="mt-2.5">
+              <label className="font-jua text-xs text-[#4a2e1b]">가설 메모</label>
               <textarea
-                rows={3}
+                rows={2}
                 value={draftCustom}
                 onChange={(e) => {
                   setDraftCustom(e.target.value);
@@ -172,7 +168,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({ onClose }) => {
             onClick={onClose}
             className="juice-btn mt-3 w-full rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-sm text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
           >
-            여권 확인 완료 · 카운터로 돌아가기
+            확인 완료
           </button>
         </div>
       </div>

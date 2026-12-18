@@ -100,8 +100,11 @@ interface GameStoreValue extends PersistedGameState {
   latestReceipt: ServingEvaluationResult | null;
   teacherBinderOpen: boolean;
   period4TimeoutOpen: boolean;
+  npcCreatorOpen: boolean;
   setTeacherBinderOpen: (open: boolean) => void;
   setPeriod4TimeoutOpen: (open: boolean) => void;
+  setNpcCreatorOpen: (open: boolean) => void;
+  addCustomGuest: (guest: GuestPersona) => { flagged: boolean; guidance?: string };
   setActiveScene: (scene: 'counter' | 'kitchen') => void;
   setCurrentPeriod: (period: 1 | 2 | 3 | 4 | 5 | 6) => void;
   setActiveRole: (role: StudentRoleId) => void;
@@ -144,6 +147,7 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [latestReceipt, setLatestReceipt] = useState<ServingEvaluationResult | null>(null);
   const [teacherBinderOpen, setTeacherBinderOpen] = useState(false);
   const [period4TimeoutOpen, setPeriod4TimeoutOpen] = useState(false);
+  const [npcCreatorOpen, setNpcCreatorOpen] = useState(false);
   const [initialClueMaskedByGuest, setInitialClueMaskedByGuest] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -373,6 +377,50 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState((prev) => ({ ...prev, selectedFactCardId: id }));
   };
 
+  const addCustomGuest: GameStoreValue['addCustomGuest'] = (newGuest) => {
+    sfx.playStampThud();
+    const combinedText = [
+      newGuest.initialOrderClue,
+      ...newGuest.creativeTraits,
+      ...newGuest.rules.map((r) => `${r.conditionLabel} ${r.effectSummary}`),
+    ].join(' ');
+    const overgen = detectOvergeneralization(combinedText);
+    const roleCode = ROLE_DEFINITIONS[state.activeRole].codeSuffix;
+
+    setState((prev) => {
+      const nextFlags = [...prev.teacherFlags];
+      if (overgen.flagged) {
+        nextFlags.unshift({
+          id: `flag-npc-${Date.now()}`,
+          groupCode: '3반-A모둠',
+          roleCode,
+          kind: 'overgeneralization',
+          content: `[커스텀 NPC: ${newGuest.nameKo}] ${newGuest.initialOrderClue}`,
+          reason: overgen.guidance ?? '과잉일반화 표현 감지',
+          status: 'pending',
+          period: prev.currentPeriod,
+          timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+        });
+      }
+      return {
+        ...prev,
+        activeScene: 'counter',
+        activeGuestId: newGuest.id,
+        guestMoodOverride: null,
+        bowlIngredients: [],
+        selectedFactCardId: newGuest.recommendedFactCardIds[0] ?? prev.selectedFactCardId,
+        guests: [...prev.guests, newGuest],
+        interviewsByGuest: {
+          ...prev.interviewsByGuest,
+          [newGuest.id]: [],
+        },
+        teacherFlags: nextFlags,
+      };
+    });
+
+    return { flagged: overgen.flagged, guidance: overgen.guidance };
+  };
+
   const toggleBowlIngredient = (id: IngredientId): { ok: boolean; reason?: string } => {
     const alreadyInBowl = state.bowlIngredients.includes(id);
     if (alreadyInBowl) {
@@ -566,6 +614,7 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setLatestReceipt(null);
     setTeacherBinderOpen(false);
     setPeriod4TimeoutOpen(false);
+    setNpcCreatorOpen(false);
     setInitialClueMaskedByGuest({});
     setState(fresh);
     try {
@@ -583,8 +632,11 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     latestReceipt,
     teacherBinderOpen,
     period4TimeoutOpen,
+    npcCreatorOpen,
     setTeacherBinderOpen,
     setPeriod4TimeoutOpen,
+    setNpcCreatorOpen,
+    addCustomGuest,
     setActiveScene,
     setCurrentPeriod,
     setActiveRole,

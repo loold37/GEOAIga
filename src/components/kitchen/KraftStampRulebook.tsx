@@ -7,23 +7,20 @@ import { CutoutImage } from '../common/CutoutImage';
 
 const SCALE_BADGE_META: Record<
   RuleScaleLevel,
-  { label: string; priorityText: string; bg: string; border: string }
+  { label: string; bg: string; border: string }
 > = {
   nation_default: {
-    label: '1순위(최하) · 국가 기본값',
-    priorityText: '상위 지역·개인 규칙이 있으면 덮어써짐',
+    label: '국가 기본값',
     bg: 'bg-[#f4e4cd]',
     border: 'border-[#9c6b43]',
   },
   region_default: {
-    label: '2순위(중간) · 지역 기후·문화',
-    priorityText: '국가 통념을 덮어쓰고 지역 식문화 반영',
+    label: '지역 기본값',
     bg: 'bg-[#e2efd9]',
     border: 'border-[#5e8c52]',
   },
   personal_exception: {
-    label: '3순위(최우선) · 개인 예외·알레르기',
-    priorityText: '국가·지역 규칙보다 항상 최우선 작동',
+    label: '개인 예외',
     bg: 'bg-[#fbe0d6]',
     border: 'border-[#d96b43]',
   },
@@ -35,6 +32,7 @@ export const KraftStampRulebook: React.FC = () => {
     activeRole,
     toggleRuleStamp,
     addPersonalExceptionStamp,
+    setNpcCreatorOpen,
   } = useGameStore();
 
   const [tab, setTab] = useState<'rules' | 'add' | 'bounty'>('rules');
@@ -148,18 +146,15 @@ export const KraftStampRulebook: React.FC = () => {
       </div>
 
       {/* 헤더 */}
-      <div className="pl-3 pr-14">
-        <div className="flex items-center gap-1.5">
-          <span className="rounded-md bg-[#4a2e1b] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
-            4·5차시 노코드 공방
-          </span>
-          <span className="font-gaegu text-sm font-bold text-[#6e472b]">
-            국가 &lt; 지역 &lt; 개인 예외
-          </span>
-        </div>
-        <h2 className="mt-0.5 font-jua text-lg text-[#4a2e1b]">
-          『{activeGuest.nameKo}』 NPC 규칙 스탬프북
-        </h2>
+      <div className="flex items-center justify-between pl-3 pr-14">
+        <h2 className="font-jua text-base text-[#4a2e1b]">『{activeGuest.nameKo}』 규칙 스탬프북</h2>
+        <button
+          type="button"
+          onClick={() => setNpcCreatorOpen(true)}
+          className="juice-btn rounded-lg border border-[#4a2e1b] bg-[#fcf4e4] px-2 py-0.5 font-jua text-[11px] text-[#754422]"
+        >
+          + 손님 설계
+        </button>
       </div>
 
       {/* 인덱스 종이 탭 3종 */}
@@ -171,7 +166,7 @@ export const KraftStampRulebook: React.FC = () => {
             tab === 'rules' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
           }`}
         >
-          ① 스탬프 패치 ({activeGuest.rules.filter((r) => r.enabled).length}/{activeGuest.rules.length})
+          ① 도장 ({activeGuest.rules.filter((r) => r.enabled).length}/{activeGuest.rules.length})
         </button>
         <button
           type="button"
@@ -180,7 +175,7 @@ export const KraftStampRulebook: React.FC = () => {
             tab === 'add' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
           }`}
         >
-          ② 예외 새기기 ({personalCount}/4)
+          ② 예외 추가 ({personalCount}/4)
         </button>
         <button
           type="button"
@@ -192,14 +187,14 @@ export const KraftStampRulebook: React.FC = () => {
             tab === 'bounty' ? 'bg-[#fcf4e4] text-[#4a2e1b]' : 'bg-[#d4b387] text-[#5c3b23]'
           }`}
         >
-          ③ 버그 바운티
+          ③ 검증
         </button>
       </div>
 
       {/* 바인더 내지 영역 */}
       <div className="paper-surface cozy-scroll ml-3 flex-1 overflow-y-auto rounded-b-2xl rounded-tr-2xl border-2 border-[#4a2e1b] p-3">
         {formNotice && (
-          <div className="mb-2.5 flex items-start justify-between gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fff3cd] px-2.5 py-1.5 text-[11px] font-bold text-[#4a2e1b]">
+          <div className="mb-2 flex items-start justify-between gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fff3cd] px-2.5 py-1 text-[11px] font-bold text-[#4a2e1b]">
             <span>{formNotice}</span>
             <button
               type="button"
@@ -213,10 +208,6 @@ export const KraftStampRulebook: React.FC = () => {
 
         {tab === 'rules' && (
           <div className="space-y-2">
-            <p className="rounded-lg bg-[#f3e5cb] px-2.5 py-1.5 text-[11px] leading-snug text-[#5c3b23]">
-              규칙 종이를 클릭해 <strong>고무도장을 &lsquo;쿵!&rsquo;</strong> 찍어 패치하세요. 국가 단위 고정관념 도장은 지우고, 지역·개인 예외 도장을 찍으면 상위 규칙이 우선 적용됩니다.
-            </p>
-
             {activeGuest.rules.map((rule) => {
               const meta = SCALE_BADGE_META[rule.level];
               const isOverriddenStereotype =
@@ -234,7 +225,7 @@ export const KraftStampRulebook: React.FC = () => {
                       : 'border-dashed border-[#9e866c] bg-[#f8f1e5]/70 opacity-75'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 pr-16">
+                  <div className="flex items-center justify-between gap-2 pr-14">
                     <span className="rounded bg-[#4a2e1b]/10 px-1.5 py-0.5 font-jua text-[10px] text-[#4a2e1b]">
                       {meta.label}
                     </span>
@@ -243,17 +234,16 @@ export const KraftStampRulebook: React.FC = () => {
                     </span>
                   </div>
 
-                  <p className="mt-1 pr-16 font-jua text-xs text-[#4a2e1b]">{rule.conditionLabel}</p>
-                  <p className="mt-0.5 pr-16 text-[11px] font-bold text-[#5c3b23]">
+                  <p className="mt-1 pr-14 font-jua text-xs text-[#4a2e1b]">{rule.conditionLabel}</p>
+                  <p className="mt-0.5 pr-14 text-[11px] font-bold text-[#5c3b23]">
                     → {rule.effectSummary}
                   </p>
 
-                  {/* 우측 실제 고무도장 인장 연출 (웹 토글 스위치 완전 배제) */}
-                  <div className=" absolute top-2.5 right-2.5 flex items-center justify-center">
+                  <div className="absolute top-2.5 right-2.5 flex items-center justify-center">
                     {rule.enabled ? (
                       <span
                         key={`${rule.id}-on`}
-                        className={`animate-stamp-slam inline-block rounded-lg border-[2.5px] px-2 py-1 font-jua text-[11px] tracking-tight shadow-sm ${
+                        className={`animate-stamp-slam inline-block rounded-lg border-[2.5px] px-2 py-0.5 font-jua text-[11px] shadow-sm ${
                           isBugActive
                             ? 'border-[#b93829] bg-[#fde8e4] text-[#b93829]'
                             : isOverriddenStereotype
@@ -261,15 +251,11 @@ export const KraftStampRulebook: React.FC = () => {
                             : 'border-[#2f6f3e] bg-[#e5f5e8] text-[#2f6f3e]'
                         }`}
                       >
-                        {isBugActive
-                          ? '편향 작동중!'
-                          : isOverriddenStereotype
-                          ? '상위규칙 덮어씀'
-                          : '스탬프 적용!'}
+                        {isBugActive ? '편향!' : isOverriddenStereotype ? '덮어씀' : '적용됨'}
                       </span>
                     ) : (
-                      <span className="inline-block -rotate-3 rounded-lg border-2 border-dashed border-[#8c735b] px-2 py-1 font-jua text-[10px] text-[#8c735b]">
-                        도장 찍기
+                      <span className="inline-block -rotate-3 rounded-lg border-2 border-dashed border-[#8c735b] px-2 py-0.5 font-jua text-[10px] text-[#8c735b]">
+                        찍기
                       </span>
                     )}
                   </div>
@@ -382,7 +368,7 @@ export const KraftStampRulebook: React.FC = () => {
         )}
       </div>
 
-      {/* 하단 실시간 결정론적 추론 요약 바 */}
+      {/* 하단 요약 바 */}
       <div
         className={`mt-2 ml-3 flex items-center justify-between gap-2 rounded-xl border-2 border-[#4a2e1b] px-3 py-1.5 text-[11px] font-bold ${
           resolved.hasActiveStereotypeBug
@@ -390,13 +376,9 @@ export const KraftStampRulebook: React.FC = () => {
             : 'bg-[#e4f2de] text-[#29592d]'
         }`}
       >
-        <span className="truncate">
-          {resolved.hasActiveStereotypeBug
-            ? '경고: 국가 단위 고정관념 도장이 아직 살아 있어요!'
-            : '정상: 지역·개인 규칙이 우선 반영되어 포용 준비 완료!'}
-        </span>
+        <span>{resolved.hasActiveStereotypeBug ? '국가 편향 주의!' : '패치 완료!'}</span>
         <span className="shrink-0 font-jua text-[11px]">
-          금기 {resolved.forbiddenSet.size}종 · 추천{' '}
+          금기 {resolved.forbiddenSet.size} · 추천{' '}
           {resolved.preferredSet.size > 0
             ? Array.from(resolved.preferredSet)
                 .map((id) => INGREDIENTS.find((i) => i.id === id)?.shortName)

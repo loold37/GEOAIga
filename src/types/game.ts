@@ -74,7 +74,8 @@ export interface HierarchicalRuleBlock {
 }
 
 export interface GuestPersona {
-  id: 'raj' | 'adam' | 'surin';
+  id: string;
+  isCustom?: boolean;
   nameKo: string;
   nameEn: string;
   ageGroup: string;

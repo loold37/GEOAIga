@@ -2,6 +2,7 @@ import React from 'react';
 import { TopGameHud } from './components/common/TopGameHud';
 import { CounterScene } from './components/counter/CounterScene';
 import { KitchenScene } from './components/kitchen/KitchenScene';
+import { NpcCreatorModal } from './components/studio/NpcCreatorModal';
 import { Period4TimeoutModal } from './components/teacher/Period4TimeoutModal';
 import { TeacherClipboardModal } from './components/teacher/TeacherClipboardModal';
 import { GameStoreProvider, useGameStore } from './store/gameStore';
@@ -56,7 +57,8 @@ const GameStageInner: React.FC = () => {
           </div>
         </div>
 
-        {/* 화면 3: 교사용 원목 클립보드 & 인수인계 바인더 + 4차시 타임아웃 전체 화면 모달 */}
+        {/* 모달들: AI 손님 설계 수첩 + 교사용 클립보드 + 4차시 타임아웃 */}
+        <NpcCreatorModal />
         <TeacherClipboardModal />
         <Period4TimeoutModal />
       </div>

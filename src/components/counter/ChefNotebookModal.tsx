@@ -67,8 +67,8 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
         {/* 상단 스프링 수첩 헤더 & 인덱스 탭 */}
         <div className="flex items-center justify-between border-b-2 border-[#4a2e1b]/30 pb-3">
           <div className="flex items-center gap-2">
-            <h3 className="font-jua text-xl text-[#4a2e1b]">셰프의 현장 탐구 수첩</h3>
-            <div className="ml-3 flex gap-1.5">
+            <h3 className="font-jua text-lg text-[#4a2e1b]">셰프 수첩</h3>
+            <div className="ml-2 flex gap-1.5">
               <button
                 type="button"
                 onClick={() => setTab('coach')}
@@ -76,7 +76,7 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
                   tab === 'coach' ? 'bg-[#f4a896] text-[#4a2e1b]' : 'bg-[#fcf4e4]'
                 }`}
               >
-                셰프 코치 3단계 발문
+                코치 힌트
               </button>
               <button
                 type="button"
@@ -85,7 +85,7 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
                   tab === 'facts' ? 'bg-[#f3d16b] text-[#4a2e1b]' : 'bg-[#fcf4e4]'
                 }`}
               >
-                학급 검증 지리 팩트 DB ({geoFacts.length})
+                지리 팩트 ({geoFacts.length})
               </button>
               <button
                 type="button"
@@ -94,7 +94,7 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
                   tab === 'stock' ? 'bg-[#b8d8a0] text-[#4a2e1b]' : 'bg-[#fcf4e4]'
                 }`}
               >
-                에코 발주 · 신선재고
+                발주 · 재고
               </button>
             </div>
           </div>
@@ -102,33 +102,30 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
           <button
             type="button"
             onClick={onClose}
-            className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 font-jua text-xs"
+            className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-1 font-jua text-xs"
           >
-            수첩 덮기 ✕
+            ✕
           </button>
         </div>
 
-        {/* 탭 1: AI 셰프 코치 정답 비누출 3단계 비계 */}
+        {/* 탭 1: AI 셰프 코치 */}
         {tab === 'coach' && (
           <div className="mt-4 grid flex-1 grid-cols-12 gap-4 overflow-hidden">
             <div className="kraft-surface col-span-4 flex flex-col items-center justify-between rounded-2xl border-2 border-[#4a2e1b] p-4 text-center">
               <div>
-                <span className="rounded-md border border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-0.5 font-jua text-xs">
-                  정답 재료 비누출 가드레일
+                <span className="rounded-md border border-[#4a2e1b] bg-[#fcf4e4] px-2 py-0.5 font-jua text-xs">
+                  정답 비누출 코치
                 </span>
-                <h4 className="mt-2 font-jua text-base text-[#4a2e1b]">서윤 멘토 헤드셰프</h4>
-                <p className="mt-1 text-xs text-[#6e472b]">
-                  코치는 정답 레시피나 규칙 블록을 대신 짜 주지 않고, 스스로 스케일을 좁혀 가도록 3단계 질문만 던집니다.
-                </p>
+                <h4 className="mt-2 font-jua text-base text-[#4a2e1b]">서윤 헤드셰프</h4>
               </div>
               <CutoutImage
                 src="/assets/coach-chef-seo.webp"
                 alt="멘토 헤드셰프 서윤"
-                className="max-h-56 w-auto object-contain drop-shadow-[0_4px_0_rgba(74,46,27,0.18)]"
+                className="max-h-60 w-auto object-contain drop-shadow-[0_4px_0_rgba(74,46,27,0.18)]"
               />
             </div>
 
-            <div className="col-span-8 flex flex-col justify-between space-y-3">
+            <div className="col-span-8 flex flex-col justify-center space-y-3">
               {[
                 { idx: 1, text: coach.step1Clue },
                 { idx: 2, text: coach.step2Scale },
@@ -138,24 +135,19 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
                 return (
                   <div
                     key={item.idx}
-                    className={`rounded-2xl border-2 p-4 transition-all ${
+                    className={`rounded-2xl border-2 p-3.5 transition-all ${
                       highlighted
                         ? 'border-[#4a2e1b] bg-[#fff7e2] shadow-[0_3px_0_#4a2e1b]'
                         : 'border-[#4a2e1b]/35 bg-[#f7ebd2]/65'
                     }`}
                   >
-                    <div className="mb-1 flex items-center justify-between">
-                      <span className="font-jua text-xs text-[#b54926]">
-                        비계 스텝 {item.idx} {highlighted ? '· 지금 확인해 보세요!' : ''}
-                      </span>
-                    </div>
                     <p className="font-gowun text-sm font-bold leading-relaxed text-[#4a2e1b]">{item.text}</p>
                   </div>
                 );
               })}
 
-              <div className="rounded-xl border-2 border-dashed border-[#4a2e1b]/40 bg-[#efe0c4] p-3 font-gaegu text-base font-bold text-[#5e3a20]">
-                핵심 테제: “여권의 국적 칸만 보고 내민 한 접시가 누군가에겐 못 먹는 음식, 남은 재료는 쓰레기가 된다. 고정관념은 지리적 스케일을 잘못 잡은 버그다.”
+              <div className="rounded-xl border-2 border-dashed border-[#4a2e1b]/40 bg-[#efe0c4] px-3 py-2 font-gaegu text-sm font-bold text-[#5e3a20]">
+                “고정관념은 지리적 스케일을 너무 넓게 잡은 버그다!”
               </div>
             </div>
           </div>

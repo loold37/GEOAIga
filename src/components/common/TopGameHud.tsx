@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { HYPOTHESIS_PRESETS, ROLE_DEFINITIONS } from '../../data/seedData';
+import { ROLE_DEFINITIONS } from '../../data/seedData';
 import { getStoredGroqKey, setStoredGroqKey, verifyGroqKeyConnection } from '../../engine/llmClient';
 import { useGameStore } from '../../store/gameStore';
 import type { StudentRoleId } from '../../types/game';
 
 const PERIOD_LABELS: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
-  1: '1차시(지리·가설)',
-  2: '2차시(정보·해부)',
-  3: '3차시(지리·Day1)',
-  4: '4차시(정보·공방)',
-  5: '5차시(정보·바운티)',
-  6: '6차시(지리·제안)',
+  1: '1차시',
+  2: '2차시',
+  3: '3차시',
+  4: '4차시',
+  5: '5차시',
+  6: '6차시',
 };
 
 export const TopGameHud: React.FC = () => {
@@ -21,7 +21,6 @@ export const TopGameHud: React.FC = () => {
     setCurrentPeriod,
     activeRole,
     setActiveRole,
-    hypothesisType,
     activeGuest,
     guests,
     selectGuest,
@@ -33,6 +32,7 @@ export const TopGameHud: React.FC = () => {
     setForceOfflineMode,
     setTeacherBinderOpen,
     setPeriod4TimeoutOpen,
+    setNpcCreatorOpen,
     teacherFlags,
     resetDemoInOneSecond,
   } = useGameStore();
@@ -90,7 +90,7 @@ export const TopGameHud: React.FC = () => {
           </select>
         </div>
 
-        {/* 환승 손님 전환 탭 */}
+        {/* 환승 손님 전환 + 새 손님 설계 */}
         <div className="flex items-center gap-1 rounded-xl border-2 border-[#4a2e1b] bg-[#ebd2ad] p-0.5 shadow-[0_2px_0_#4a2e1b]">
           {guests.map((g) => {
             const isSelected = g.id === activeGuest.id;
@@ -99,89 +99,89 @@ export const TopGameHud: React.FC = () => {
                 key={g.id}
                 type="button"
                 onClick={() => selectGuest(g.id)}
-                className={`juice-btn rounded-lg px-2.5 py-1 font-jua text-xs transition-colors ${
+                className={`juice-btn rounded-lg px-2 py-1 font-jua text-xs transition-colors ${
                   isSelected
                     ? 'border border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4]'
                     : 'text-[#4a2e1b] hover:bg-[#fcf4e4]/60'
                 }`}
               >
-                {g.nameKo.split(' ')[0]} ({g.passportCode.slice(0, 3)})
+                {g.nameKo.split(' ')[0]}
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setNpcCreatorOpen(true)}
+            className="juice-btn rounded-lg bg-[#fff4d6] px-2 py-1 font-jua text-xs text-[#754422] hover:bg-white"
+          >
+            + 손님 설계
+          </button>
         </div>
       </div>
 
-      {/* 중앙: 3대 운영 게이지(성적 미반영 명시) + 가설 배지 */}
+      {/* 중앙: 간결한 3대 지수 칩 */}
       <div
-        className="hidden items-center gap-2.5 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 shadow-[0_2px_0_#4a2e1b] xl:flex"
-        title="모든 수치는 비AI 결정론적 규칙 엔진이 산출하며 수행평가 성적에는 반영되지 않습니다."
+        className="hidden items-center gap-2 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 shadow-[0_2px_0_#4a2e1b] xl:flex"
+        title="성적 미반영 학습 피드백 지표"
       >
-        <span className="rounded-md border border-[#4a2e1b]/40 bg-[#f6dcb8] px-2 py-0.5 font-jua text-[11px] text-[#6e3f1d]">
-          가설 {hypothesisType} · {HYPOTHESIS_PRESETS[hypothesisType].focusMetricLabel}
-        </span>
         <div className="flex items-center gap-2 text-xs font-bold">
           <span className="font-jua text-[#b54926]">포용 {inclusionVal}</span>
-          <span className="text-[#4a2e1b]/30">|</span>
-          <span className="font-jua text-[#3f7542]">폐기감축 {wasteVal}</span>
-          <span className="text-[#4a2e1b]/30">|</span>
-          <span className="font-jua text-[#3c688c]">지리근거 {geoVal}</span>
+          <span className="text-[#4a2e1b]/30">·</span>
+          <span className="font-jua text-[#3f7542]">친환경 {wasteVal}</span>
+          <span className="text-[#4a2e1b]/30">·</span>
+          <span className="font-jua text-[#3c688c]">근거 {geoVal}</span>
+          <span className="text-[#4a2e1b]/30">·</span>
+          <span className="font-jua text-[#754422]">토큰 {remainingTokens}/5</span>
         </div>
-        <span className="rounded bg-[#4a2e1b]/10 px-1.5 py-0.5 font-gowun text-[10px] text-[#4a2e1b]">
-          질문토큰 {remainingTokens}/5 · 성적미반영
-        </span>
       </div>
 
-      {/* 우측: 카운터/주방 카메라 슬라이드, AI 상태, 음소거, 1초 리셋, 교사 클립보드 */}
+      {/* 우측: 간결한 컨트롤 버튼들 */}
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setActiveScene(activeScene === 'counter' ? 'kitchen' : 'counter')}
-          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-3 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
+          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#e6a93e] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
         >
-          {activeScene === 'counter' ? '주방·규칙북 →' : '← 카운터로'}
+          {activeScene === 'counter' ? '주방 →' : '← 카운터'}
         </button>
 
         <div className="relative">
           <button
             type="button"
             onClick={() => setApiPopoverOpen((v) => !v)}
-            className={`juice-btn rounded-xl border-2 border-[#4a2e1b] px-2.5 py-1 font-jua text-xs shadow-[0_2.5px_0_#4a2e1b] ${
+            className={`juice-btn rounded-xl border-2 border-[#4a2e1b] px-2 py-1 font-jua text-xs shadow-[0_2.5px_0_#4a2e1b] ${
               !forceOfflineMode && hasApiKey
                 ? 'bg-[#cfe0b4] text-[#2c4a24]'
                 : 'bg-[#fcf4e4] text-[#6e472b]'
             }`}
           >
-            {!forceOfflineMode && hasApiKey ? 'Groq ZDR 연결됨' : '오프라인 폴백(0.1s)'}
+            {!forceOfflineMode && hasApiKey ? 'Groq ON' : '오프라인'}
           </button>
 
           {apiPopoverOpen && (
             <form
               onSubmit={handleSaveKey}
-              className="paper-surface ink-border absolute right-0 top-11 z-50 w-76 rounded-2xl p-3.5 text-left"
+              className="paper-surface ink-border absolute right-0 top-11 z-50 w-68 rounded-2xl p-3 text-left"
             >
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-jua text-sm text-[#4a2e1b]">Groq 무료 API (ZDR 무학습)</span>
+                <span className="font-jua text-xs text-[#4a2e1b]">Groq ZDR 키 설정</span>
                 <button
                   type="button"
                   onClick={() => setApiPopoverOpen(false)}
                   className="font-jua text-xs text-[#754422]"
                 >
-                  닫기
+                  ✕
                 </button>
               </div>
-              <p className="mb-2 text-xs leading-relaxed text-[#6e472b]">
-                키가 없거나 와이파이가 끊겨도 <strong>0.1초 내장 오프라인 템플릿</strong>으로 수업 중단 없이 즉시 응답합니다. (키는 브라우저 sessionStorage에만 임시 보관)
-              </p>
               <input
                 type="password"
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
-                placeholder="gsk_... 발급받은 키 붙여넣기"
-                className="mb-2 w-full rounded-lg border-2 border-[#4a2e1b] bg-white px-2.5 py-1.5 text-xs focus:outline-none"
+                placeholder="gsk_... 키 붙여넣기"
+                className="mb-2 w-full rounded-lg border-2 border-[#4a2e1b] bg-white px-2.5 py-1 text-xs focus:outline-none"
               />
               {keyTestMsg && (
-                <div className="mb-2 rounded-lg border border-[#4a2e1b]/30 bg-[#f6ead3] px-2.5 py-1.5 text-[11px] font-bold text-[#4a2e1b]">
+                <div className="mb-2 rounded-lg border border-[#4a2e1b]/30 bg-[#f6ead3] px-2 py-1 text-[11px] font-bold text-[#4a2e1b]">
                   {keyTestMsg}
                 </div>
               )}
@@ -192,9 +192,9 @@ export const TopGameHud: React.FC = () => {
                     checked={forceOfflineMode}
                     onChange={(e) => setForceOfflineMode(e.target.checked)}
                   />
-                  오프라인 강제
+                  오프라인
                 </label>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1">
                   <button
                     type="button"
                     disabled={testingKey}
@@ -208,13 +208,13 @@ export const TopGameHud: React.FC = () => {
                         setForceOfflineMode(false);
                       }
                     }}
-                    className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#f7d479] px-2.5 py-1 font-jua text-xs text-[#4a2e1b]"
+                    className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#f7d479] px-2 py-1 font-jua text-xs text-[#4a2e1b]"
                   >
-                    {testingKey ? '확인 중...' : '연결 테스트'}
+                    {testingKey ? '...' : '테스트'}
                   </button>
                   <button
                     type="submit"
-                    className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#5e8c52] px-3 py-1 font-jua text-xs text-[#fcf4e4]"
+                    className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#5e8c52] px-2.5 py-1 font-jua text-xs text-[#fcf4e4]"
                   >
                     저장
                   </button>
@@ -228,37 +228,35 @@ export const TopGameHud: React.FC = () => {
           type="button"
           onClick={toggleSoundMuted}
           aria-label="효과음 켜기/끄기"
-          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
+          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
         >
-          {soundMuted ? '음소거됨' : '효과음 ON'}
+          {soundMuted ? '음소거' : '소리'}
         </button>
 
         <button
           type="button"
           onClick={resetDemoInOneSecond}
-          title="발표·시연용 1초 초기 상태 리셋"
-          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f4c7ab] px-2.5 py-1 font-jua text-xs text-[#692711] shadow-[0_2.5px_0_#4a2e1b]"
+          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f4c7ab] px-2 py-1 font-jua text-xs text-[#692711] shadow-[0_2.5px_0_#4a2e1b]"
         >
-          1초 리셋
+          리셋
         </button>
 
         <button
           type="button"
           onClick={() => setPeriod4TimeoutOpen(true)}
-          title="4차시 학급 전체 일시정지 토의 칠판 열기"
-          className="juice-btn hidden rounded-xl border-2 border-[#4a2e1b] bg-[#2f4739] px-2.5 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b] lg:inline-block"
+          className="juice-btn hidden rounded-xl border-2 border-[#4a2e1b] bg-[#2f4739] px-2 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b] lg:inline-block"
         >
-          ⏸ 타임아웃
+          ⏸
         </button>
 
         <button
           type="button"
           onClick={() => setTeacherBinderOpen(true)}
-          className="juice-btn relative rounded-xl border-2 border-[#4a2e1b] bg-[#6e472b] px-3 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
+          className="juice-btn relative rounded-xl border-2 border-[#4a2e1b] bg-[#6e472b] px-2.5 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
         >
-          교사 바인더
+          교사
           {pendingFlagsCount > 0 && (
-            <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-[#4a2e1b] bg-[#d94336] px-1 font-jua text-[10px] text-white">
+            <span className="ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-[#4a2e1b] bg-[#d94336] px-1 font-jua text-[10px] text-white">
               {pendingFlagsCount}
             </span>
           )}
