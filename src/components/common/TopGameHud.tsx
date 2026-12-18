@@ -32,6 +32,7 @@ export const TopGameHud: React.FC = () => {
     forceOfflineMode,
     setForceOfflineMode,
     setTeacherBinderOpen,
+    setPeriod4TimeoutOpen,
     teacherFlags,
     resetDemoInOneSecond,
   } = useGameStore();
@@ -239,6 +240,15 @@ export const TopGameHud: React.FC = () => {
           className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f4c7ab] px-2.5 py-1 font-jua text-xs text-[#692711] shadow-[0_2.5px_0_#4a2e1b]"
         >
           1초 리셋
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPeriod4TimeoutOpen(true)}
+          title="4차시 학급 전체 일시정지 토의 칠판 열기"
+          className="juice-btn hidden rounded-xl border-2 border-[#4a2e1b] bg-[#2f4739] px-2.5 py-1 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b] lg:inline-block"
+        >
+          ⏸ 타임아웃
         </button>
 
         <button

@@ -2,10 +2,12 @@ import React from 'react';
 import { TopGameHud } from './components/common/TopGameHud';
 import { CounterScene } from './components/counter/CounterScene';
 import { KitchenScene } from './components/kitchen/KitchenScene';
+import { Period4TimeoutModal } from './components/teacher/Period4TimeoutModal';
+import { TeacherClipboardModal } from './components/teacher/TeacherClipboardModal';
 import { GameStoreProvider, useGameStore } from './store/gameStore';
 
 const GameStageInner: React.FC = () => {
-  const { activeScene, teacherBinderOpen, setTeacherBinderOpen } = useGameStore();
+  const { activeScene } = useGameStore();
 
   return (
     <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#26170e] p-2 sm:p-4">
@@ -54,33 +56,9 @@ const GameStageInner: React.FC = () => {
           </div>
         </div>
 
-        {/* 화면 3(교사 클립보드 바인더) 3단계 연결 전 안내 모달 */}
-        {teacherBinderOpen && (
-          <div
-            className="absolute inset-0 z-50 flex items-center justify-center bg-[#241409]/60 p-6 backdrop-blur-[2px]"
-            onClick={() => setTeacherBinderOpen(false)}
-          >
-            <div
-              className="paper-surface ink-border max-w-md rounded-3xl p-6 text-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <span className="rounded-md bg-[#6e472b] px-2.5 py-0.5 font-jua text-xs text-[#fcf4e4]">
-                STAGE 3 구현 예정
-              </span>
-              <h3 className="mt-2 font-jua text-xl text-[#4a2e1b]">교사용 원목 클립보드 &amp; 인수인계 바인더</h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#5c3b23]">
-                현재 카운터 인터뷰 및 수첩에서 발생하는 과잉일반화·신고 플래그가 정상 수집 중이며, 3단계 브리핑 확인 후 원목 클립보드 UI로 연결됩니다.
-              </p>
-              <button
-                type="button"
-                onClick={() => setTeacherBinderOpen(false)}
-                className="juice-btn mt-4 rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-4 py-2 font-jua text-xs text-[#fcf4e4]"
-              >
-                닫기
-              </button>
-            </div>
-          </div>
-        )}
+        {/* 화면 3: 교사용 원목 클립보드 & 인수인계 바인더 + 4차시 타임아웃 전체 화면 모달 */}
+        <TeacherClipboardModal />
+        <Period4TimeoutModal />
       </div>
     </main>
   );
