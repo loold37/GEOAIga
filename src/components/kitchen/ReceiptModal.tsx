@@ -78,20 +78,14 @@ export const ReceiptModal: React.FC = () => {
             </div>
           </div>
 
-          {/* 3대 결정론적 운영 게이지 (LLM 개입 0%) */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* 핵심 결정론적 운영 게이지 (LLM 개입 0%) */}
+          <div className="grid grid-cols-2 gap-2.5">
             {[
               {
                 label: '포용 지수',
                 score: latestReceipt.inclusionScore,
                 sub: '식이 금기·지역성 충족',
                 barColor: 'bg-[#5e8c52]',
-              },
-              {
-                label: '잔반·폐기 감축',
-                score: latestReceipt.wasteReductionScore,
-                sub: latestReceipt.sharedBaseUsed ? '공통 채수 보너스!' : `잔여재고 ${latestReceipt.unusedStockUnits}단위`,
-                barColor: 'bg-[#3f7a70]',
               },
               {
                 label: '지리 근거 일치',
