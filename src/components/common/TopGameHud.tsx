@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ROLE_DEFINITIONS } from '../../data/seedData';
 import {
+  GROQ_KEY_CHANGED_EVENT,
+  buildPagesMagicLink,
+  clearStoredGroqKey,
+  getBrowserStoredGroqKey,
   getStoredGroqKey,
+  hasBrowserStoredGroqKey,
   hasEnvGroqKey,
   setStoredGroqKey,
   verifyGroqKeyConnection,
@@ -37,16 +42,26 @@ export const TopGameHud: React.FC = () => {
   } = useGameStore();
 
   const [apiPopoverOpen, setApiPopoverOpen] = useState(false);
-  const [keyInput, setKeyInput] = useState(() =>
-    typeof window !== 'undefined' ? window.sessionStorage.getItem('wk_groq_api_key') ?? '' : ''
-  );
+  const [keyInput, setKeyInput] = useState(() => getBrowserStoredGroqKey());
+  const [, setKeyRefreshTick] = useState(0);
   const [keyTestMsg, setKeyTestMsg] = useState<string | null>(null);
   const [testingKey, setTestingKey] = useState(false);
+
+  useEffect(() => {
+    const syncStoredKey = () => {
+      setKeyInput(getBrowserStoredGroqKey());
+      setKeyRefreshTick((n) => n + 1);
+    };
+    window.addEventListener(GROQ_KEY_CHANGED_EVENT, syncStoredKey);
+    return () => window.removeEventListener(GROQ_KEY_CHANGED_EVENT, syncStoredKey);
+  }, []);
 
   const pendingFlagsCount = teacherFlags.filter(
     (f) => f.status === 'pending' || f.status === 'held_for_ethics'
   ).length;
-  const hasApiKey = Boolean(getStoredGroqKey());
+  const activeGroqKey = getStoredGroqKey();
+  const hasApiKey = Boolean(activeGroqKey);
+  const browserKeySaved = hasBrowserStoredGroqKey();
   const envKeyLoaded = hasEnvGroqKey();
 
   const handleSaveKey = (e: React.FormEvent) => {
@@ -54,6 +69,34 @@ export const TopGameHud: React.FC = () => {
     setStoredGroqKey(keyInput);
     setForceOfflineMode(false);
     setApiPopoverOpen(false);
+  };
+
+  const handleCopyPagesMagicLink = async () => {
+    const magicLink = buildPagesMagicLink(keyInput);
+    if (!magicLink) {
+      setKeyTestMsg('먼저 Groq API 키를 입력해 주세요.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(magicLink);
+      setKeyTestMsg('Pages 자동등록 링크 복사 완료! 접속 즉시 저장 후 주소창에서 숨겨집니다.');
+    } catch {
+      const temp = document.createElement('textarea');
+      temp.value = magicLink;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      setKeyTestMsg('Pages 자동등록 링크 복사 완료! 접속 즉시 저장 후 주소창에서 숨겨집니다.');
+    }
+  };
+
+  const handleClearSavedKey = () => {
+    clearStoredGroqKey();
+    setKeyInput('');
+    setKeyTestMsg('브라우저(localStorage·sessionStorage)에 저장된 키를 삭제했습니다.');
   };
 
   const mainTabs: { id: MainAppTab; label: string; activeBg: string; badge?: number }[] = [
@@ -188,11 +231,16 @@ export const TopGameHud: React.FC = () => {
           {apiPopoverOpen && (
             <form
               onSubmit={handleSaveKey}
-              className="paper-surface ink-border absolute top-11 right-0 z-50 w-72 rounded-2xl p-3.5 text-left"
+              className="paper-surface ink-border absolute top-11 right-0 z-50 w-80 rounded-2xl p-3.5 text-left"
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-jua text-xs text-[#4a2e1b]">
-                  Groq ZDR 설정 {envKeyLoaded ? '(.env.local 활성)' : ''}
+                  Groq ZDR 설정{' '}
+                  {browserKeySaved
+                    ? '(브라우저 저장됨)'
+                    : envKeyLoaded
+                      ? '(.env.local 활성)'
+                      : ''}
                 </span>
                 <button
                   type="button"
@@ -252,6 +300,25 @@ export const TopGameHud: React.FC = () => {
                     저장
                   </button>
                 </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-dashed border-[#4a2e1b]/30 pt-2.5">
+                <button
+                  type="button"
+                  disabled={!hasApiKey && !keyInput.trim()}
+                  onClick={handleCopyPagesMagicLink}
+                  className="juice-btn flex-1 rounded-lg border-2 border-[#4a2e1b] bg-[#e8f0dc] px-2.5 py-1.5 font-jua text-[11px] text-[#2c4a24] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  Pages 자동등록 링크 복사
+                </button>
+                <button
+                  type="button"
+                  disabled={!browserKeySaved && !keyInput.trim()}
+                  onClick={handleClearSavedKey}
+                  className="juice-btn shrink-0 rounded-lg border-2 border-[#4a2e1b] bg-[#fde8e4] px-2.5 py-1.5 font-jua text-[11px] text-[#9b2c20] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  저장 키 삭제
+                </button>
               </div>
             </form>
           )}

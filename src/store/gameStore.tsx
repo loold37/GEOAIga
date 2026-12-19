@@ -8,6 +8,7 @@ import {
   ROLE_DEFINITIONS,
   STOCK_PRESETS,
 } from '../data/seedData';
+import { consumeGroqKeyFromUrlHash } from '../engine/llmClient';
 import { evaluateServingDeterministically, resolveGuestRules } from '../engine/ruleEngine';
 import { detectOvergeneralization, maskPersonalInfo } from '../engine/safetyFilter';
 import type {
@@ -108,8 +109,12 @@ function createFreshSeedState(): PersistedGameState {
 
 function applyUrlQueryOverrides(base: PersistedGameState): PersistedGameState {
   if (typeof window === 'undefined') return base;
+  const consumedHashKey = consumeGroqKeyFromUrlHash();
   const params = new URLSearchParams(window.location.search);
   const next = { ...base };
+  if (consumedHashKey) {
+    next.forceOfflineMode = false;
+  }
   const p = Number(params.get('period'));
   if (p >= 1 && p <= 6) {
     next.currentPeriod = p as 1 | 2 | 3 | 4 | 5 | 6;
@@ -232,6 +237,18 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [scrapbookOpen, setScrapbookOpen] = useState(false);
   const [detectiveOpen, setDetectiveOpen] = useState(false);
   const [initialClueMaskedByGuest, setInitialClueMaskedByGuest] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const consumed = consumeGroqKeyFromUrlHash();
+      if (consumed) {
+        setState((prev) => ({ ...prev, forceOfflineMode: false }));
+      }
+    };
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     sfx.setMuted(state.soundMuted);

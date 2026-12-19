@@ -2,8 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_GEO_FACTS, INITIAL_GUESTS, STOCK_PRESETS } from '../data/seedData';
 import {
   FALLBACK_GROQ_MODEL,
+  GITHUB_PAGES_BASE_URL,
   PRIMARY_GROQ_MODEL,
   askGuestHybridLLM,
+  buildPagesMagicLink,
+  clearStoredGroqKey,
+  consumeGroqKeyFromUrlHash,
+  getStoredGroqKey,
   stripThinkTags,
   verifyGroqKeyConnection,
 } from '../engine/llmClient';
@@ -254,5 +259,65 @@ describe('World Kitchen deterministic ruleEngine & safetyFilter', () => {
     expect(assetUrl('data:image/webp;base64,AAAA', '/GEOAIga/')).toBe(
       'data:image/webp;base64,AAAA'
     );
+  });
+
+  it('auto-registers Groq key from #key= or #groq= URL hash into localStorage & sessionStorage and scrubs URL via replaceState', () => {
+    const createMemoryStorage = () => {
+      const map = new Map<string, string>();
+      return {
+        getItem: (k: string) => map.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          map.set(k, v);
+        },
+        removeItem: (k: string) => {
+          map.delete(k);
+        },
+      };
+    };
+
+    const sessionStore = createMemoryStorage();
+    const localStore = createMemoryStorage();
+    const replaceStateSpy = vi.fn();
+
+    const mockWindow = {
+      sessionStorage: sessionStore,
+      localStorage: localStore,
+      location: {
+        pathname: '/GEOAIga/',
+        search: '?tab=demo',
+        hash: '#key=demo_magic_token_01&keep=1',
+      },
+      history: {
+        replaceState: replaceStateSpy,
+      },
+      dispatchEvent: vi.fn(),
+    };
+
+    vi.stubGlobal('window', mockWindow);
+    vi.stubEnv('VITE_GROQ_API_KEY', '');
+
+    const extracted = consumeGroqKeyFromUrlHash();
+    expect(extracted).toBe('demo_magic_token_01');
+    expect(sessionStore.getItem('wk_groq_api_key')).toBe('demo_magic_token_01');
+    expect(localStore.getItem('wk_groq_api_key')).toBe('demo_magic_token_01');
+    expect(getStoredGroqKey()).toBe('demo_magic_token_01');
+    expect(replaceStateSpy).toHaveBeenCalledWith(null, '', '/GEOAIga/?tab=demo#keep=1');
+
+    // #groq= alias & clean hash removal when no other hash params remain
+    mockWindow.location.hash = '#groq=demo_magic_token_02';
+    const extractedAlias = consumeGroqKeyFromUrlHash();
+    expect(extractedAlias).toBe('demo_magic_token_02');
+    expect(localStore.getItem('wk_groq_api_key')).toBe('demo_magic_token_02');
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(null, '', '/GEOAIga/?tab=demo');
+
+    // Magic link builder & key clear
+    expect(buildPagesMagicLink()).toBe(`${GITHUB_PAGES_BASE_URL}#key=demo_magic_token_02`);
+    clearStoredGroqKey();
+    expect(sessionStore.getItem('wk_groq_api_key')).toBeNull();
+    expect(localStore.getItem('wk_groq_api_key')).toBeNull();
+    expect(getStoredGroqKey()).toBe('');
+
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 });

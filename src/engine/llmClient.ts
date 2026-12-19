@@ -4,10 +4,18 @@ import { checkInputSafety, maskPersonalInfo } from './safetyFilter';
 
 const GROQ_CHAT_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODELS_ENDPOINT = 'https://api.groq.com/openai/v1/models';
-const GROQ_SESSION_KEY = 'wk_groq_api_key';
+const GROQ_STORAGE_KEY = 'wk_groq_api_key';
+export const GROQ_KEY_CHANGED_EVENT = 'wk-groq-key-changed';
+export const GITHUB_PAGES_BASE_URL = 'https://loold37.github.io/GEOAIga/';
 
 export const PRIMARY_GROQ_MODEL = 'openai/gpt-oss-120b';
 export const FALLBACK_GROQ_MODEL = 'qwen/qwen3.8-27b';
+
+function notifyGroqKeyChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(GROQ_KEY_CHANGED_EVENT));
+  }
+}
 
 export function stripThinkTags(raw: string): string {
   return raw
@@ -21,11 +29,30 @@ export function hasEnvGroqKey(): boolean {
   return Boolean(envKey?.trim());
 }
 
-export function getStoredGroqKey(): string {
-  if (typeof window !== 'undefined') {
-    const sessionKey = window.sessionStorage.getItem(GROQ_SESSION_KEY)?.trim();
+export function getBrowserStoredGroqKey(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const sessionKey = window.sessionStorage.getItem(GROQ_STORAGE_KEY)?.trim();
     if (sessionKey) return sessionKey;
+  } catch {
+    // Ignore storage access errors
   }
+  try {
+    const localKey = window.localStorage.getItem(GROQ_STORAGE_KEY)?.trim();
+    if (localKey) return localKey;
+  } catch {
+    // Ignore storage access errors
+  }
+  return '';
+}
+
+export function hasBrowserStoredGroqKey(): boolean {
+  return Boolean(getBrowserStoredGroqKey());
+}
+
+export function getStoredGroqKey(): string {
+  const browserKey = getBrowserStoredGroqKey();
+  if (browserKey) return browserKey;
   const envKey = import.meta.env.VITE_GROQ_API_KEY as string | undefined;
   return envKey?.trim() ?? '';
 }
@@ -89,14 +116,75 @@ export async function verifyGroqKeyConnection(candidateKey: string): Promise<{
   }
 }
 
-export function setStoredGroqKey(key: string): void {
+export function setStoredGroqKey(key: string, persistLocal = true): void {
   if (typeof window === 'undefined') return;
   const trimmed = key.trim();
   if (trimmed) {
-    window.sessionStorage.setItem(GROQ_SESSION_KEY, trimmed);
+    try {
+      window.sessionStorage.setItem(GROQ_STORAGE_KEY, trimmed);
+    } catch {
+      // Ignore storage access errors
+    }
+    if (persistLocal) {
+      try {
+        window.localStorage.setItem(GROQ_STORAGE_KEY, trimmed);
+      } catch {
+        // Ignore storage access errors
+      }
+    }
   } else {
-    window.sessionStorage.removeItem(GROQ_SESSION_KEY);
+    clearStoredGroqKey();
+    return;
   }
+  notifyGroqKeyChanged();
+}
+
+export function clearStoredGroqKey(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(GROQ_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+  try {
+    window.localStorage.removeItem(GROQ_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+  notifyGroqKeyChanged();
+}
+
+export function consumeGroqKeyFromUrlHash(rawHash?: string): string | null {
+  const hashSource = rawHash ?? (typeof window !== 'undefined' ? window.location.hash : '');
+  if (!hashSource || hashSource === '#') return null;
+
+  const cleaned = hashSource.replace(/^#[?/]*/, '');
+  if (!cleaned) return null;
+
+  const params = new URLSearchParams(cleaned);
+  const extracted = (params.get('key') ?? params.get('groq') ?? '').trim();
+  if (!extracted) return null;
+
+  setStoredGroqKey(extracted, true);
+
+  if (rawHash === undefined && typeof window !== 'undefined') {
+    params.delete('key');
+    params.delete('groq');
+    const remainingHash = params.toString();
+    const cleanUrl =
+      window.location.pathname +
+      window.location.search +
+      (remainingHash ? `#${remainingHash}` : '');
+    window.history.replaceState(null, '', cleanUrl);
+  }
+
+  return extracted;
+}
+
+export function buildPagesMagicLink(explicitKey?: string): string | null {
+  const activeKey = (explicitKey?.trim() || getStoredGroqKey()).trim();
+  if (!activeKey) return null;
+  return `${GITHUB_PAGES_BASE_URL}#key=${encodeURIComponent(activeKey)}`;
 }
 
 function getOfflineTemplateReply(guest: GuestPersona, question: string): string {
