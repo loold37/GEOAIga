@@ -54,19 +54,24 @@ export const TopGameHud: React.FC = () => {
     setApiPopoverOpen(false);
   };
 
-  const mainTabs: { id: MainAppTab; label: string; badge?: number }[] = [
-    { id: 'game', label: '라운지 게임' },
-    { id: 'design', label: '설계 대시보드' },
-    { id: 'teacher', label: '교사 대시보드', badge: pendingFlagsCount },
+  const mainTabs: { id: MainAppTab; label: string; activeBg: string; badge?: number }[] = [
+    { id: 'game', label: '라운지 게임', activeBg: 'bg-[#d96b43] text-[#fcf4e4]' },
+    { id: 'design', label: '설계 대시보드', activeBg: 'bg-[#5e8c52] text-[#fcf4e4]' },
+    {
+      id: 'teacher',
+      label: '교사 대시보드',
+      activeBg: 'bg-[#6e472b] text-[#fcf4e4]',
+      badge: pendingFlagsCount,
+    },
   ];
 
   return (
-    <header className="font-clean-ui relative z-50 flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 text-slate-800">
+    <header className="relative z-40 flex h-[58px] w-full shrink-0 items-center justify-between gap-3 border-b-[3px] border-[#4a2e1b] bg-[#f4e2c1] px-4 text-[#4a2e1b] shadow-[0_2px_0_rgba(74,46,27,0.16)]">
       {/* 좌측: 브랜드 + 3대 메인 뷰 탭 */}
-      <div className="flex shrink-0 items-center gap-4">
-        <span className="text-sm font-extrabold tracking-tight text-slate-900">World Kitchen</span>
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="font-jua text-base tracking-tight text-[#4a2e1b]">World Kitchen</span>
 
-        <div className="flex items-center rounded-xl bg-slate-100 p-1">
+        <div className="flex items-center gap-1 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
           {mainTabs.map((t) => {
             const active = activeMainTab === t.id;
             return (
@@ -74,15 +79,15 @@ export const TopGameHud: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveMainTab(t.id)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+                className={`juice-btn flex items-center gap-1.5 rounded-xl px-3 py-1 font-jua text-xs whitespace-nowrap transition ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? `border border-[#4a2e1b] ${t.activeBg} shadow-[0_1.5px_0_#4a2e1b]`
+                    : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
                 }`}
               >
                 <span>{t.label}</span>
                 {typeof t.badge === 'number' && t.badge > 0 && (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-[#4a2e1b] bg-[#d94336] px-1 font-jua text-[10px] text-white">
                     {t.badge}
                   </span>
                 )}
@@ -94,7 +99,7 @@ export const TopGameHud: React.FC = () => {
 
       {/* 중앙: 1~6차시 빠른 전환 + 역할 선택 */}
       <div className="flex shrink-0 items-center gap-2">
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="flex items-center gap-1 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
           {PERIOD_TABS.map((p) => {
             const active = currentPeriod === p.period;
             return (
@@ -102,10 +107,10 @@ export const TopGameHud: React.FC = () => {
                 key={p.period}
                 type="button"
                 onClick={() => setCurrentPeriod(p.period)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition ${
+                className={`juice-btn rounded-xl px-2.5 py-1 font-jua text-xs whitespace-nowrap transition ${
                   active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-200/70'
+                    ? 'border border-[#4a2e1b] bg-[#f7d479] text-[#4a2e1b] shadow-[0_1.5px_0_#4a2e1b]'
+                    : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
                 }`}
               >
                 {p.label}
@@ -119,7 +124,7 @@ export const TopGameHud: React.FC = () => {
           value={activeRole}
           onChange={(e) => setActiveRole(e.target.value as StudentRoleId)}
           title={ROLE_DEFINITIONS[activeRole].duty}
-          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"
+          className="rounded-xl border-2 border-[#4a2e1b] bg-[#e8f0dc] px-2.5 py-1 font-jua text-xs text-[#35532d] shadow-[0_2px_0_#4a2e1b] focus:outline-none"
         >
           {(['Gate', 'Geo', 'Chef', 'Eco'] as const).map((r) => (
             <option key={r} value={r}>
@@ -130,16 +135,20 @@ export const TopGameHud: React.FC = () => {
       </div>
 
       {/* 우측: Groq 상태 · 사운드 · 리셋 */}
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5">
         <div className="relative">
           <button
             type="button"
             onClick={() => setApiPopoverOpen((v) => !v)}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className={`juice-btn flex items-center gap-1.5 rounded-xl border-2 border-[#4a2e1b] px-3 py-1 font-jua text-xs shadow-[0_2px_0_#4a2e1b] ${
+              !forceOfflineMode && hasApiKey
+                ? 'bg-[#cfe0b4] text-[#2c4a24]'
+                : 'bg-[#fcf4e4] text-[#6e472b]'
+            }`}
           >
             <span
-              className={`h-2 w-2 rounded-full ${
-                !forceOfflineMode && hasApiKey ? 'bg-emerald-500' : 'bg-slate-400'
+              className={`h-2 w-2 rounded-full border border-[#4a2e1b]/50 ${
+                !forceOfflineMode && hasApiKey ? 'bg-[#3f7542]' : 'bg-[#a68a6d]'
               }`}
             />
             <span>{!forceOfflineMode && hasApiKey ? 'Groq ZDR 연결됨' : '오프라인 폴백'}</span>
@@ -148,16 +157,16 @@ export const TopGameHud: React.FC = () => {
           {apiPopoverOpen && (
             <form
               onSubmit={handleSaveKey}
-              className="absolute top-11 right-0 z-50 w-72 rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-lg"
+              className="paper-surface ink-border absolute top-11 right-0 z-50 w-72 rounded-2xl p-3.5 text-left"
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">
+                <span className="font-jua text-xs text-[#4a2e1b]">
                   Groq ZDR 설정 {envKeyLoaded ? '(.env.local 활성)' : ''}
                 </span>
                 <button
                   type="button"
                   onClick={() => setApiPopoverOpen(false)}
-                  className="text-xs text-slate-400 hover:text-slate-700"
+                  className="font-jua text-xs text-[#754422]"
                 >
                   ✕
                 </button>
@@ -169,15 +178,15 @@ export const TopGameHud: React.FC = () => {
                 placeholder={
                   envKeyLoaded ? '.env.local 키 사용 중 (직접 입력 시 덮어씀)' : 'gsk_... 키 붙여넣기'
                 }
-                className="mb-2 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                className="mb-2 w-full rounded-xl border-2 border-[#4a2e1b] bg-white px-2.5 py-1.5 text-xs focus:outline-none"
               />
               {keyTestMsg && (
-                <div className="mb-2 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-slate-700">
+                <div className="mb-2 rounded-xl border border-[#4a2e1b]/30 bg-[#f6ead3] px-2.5 py-1.5 text-[11px] font-bold text-[#4a2e1b]">
                   {keyTestMsg}
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <label className="flex items-center gap-1.5 font-jua text-xs text-[#4a2e1b]">
                   <input
                     type="checkbox"
                     checked={forceOfflineMode}
@@ -199,13 +208,13 @@ export const TopGameHud: React.FC = () => {
                         setForceOfflineMode(false);
                       }
                     }}
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#f7d479] px-2.5 py-1 font-jua text-xs text-[#4a2e1b]"
                   >
                     {testingKey ? '...' : '테스트'}
                   </button>
                   <button
                     type="submit"
-                    className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="juice-btn rounded-lg border-2 border-[#4a2e1b] bg-[#5e8c52] px-2.5 py-1 font-jua text-xs text-[#fcf4e4]"
                   >
                     저장
                   </button>
@@ -218,7 +227,7 @@ export const TopGameHud: React.FC = () => {
         <button
           type="button"
           onClick={toggleSoundMuted}
-          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-2.5 py-1 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]"
         >
           {soundMuted ? '음소거' : '소리 ON'}
         </button>
@@ -226,7 +235,7 @@ export const TopGameHud: React.FC = () => {
         <button
           type="button"
           onClick={resetDemoInOneSecond}
-          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f4c7ab] px-2.5 py-1 font-jua text-xs text-[#692711] shadow-[0_2px_0_#4a2e1b]"
         >
           초기화
         </button>

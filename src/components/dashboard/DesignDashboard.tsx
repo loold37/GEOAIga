@@ -9,6 +9,7 @@ import { askGuestHybridLLM } from '../../engine/llmClient';
 import { resolveGuestRules, runEdgeCaseBugBounty } from '../../engine/ruleEngine';
 import { maskPersonalInfo } from '../../engine/safetyFilter';
 import { useGameStore } from '../../store/gameStore';
+import { CutoutImage } from '../common/CutoutImage';
 import type {
   GeoFactCard,
   GuestPersona,
@@ -36,15 +37,15 @@ const PERIOD_MODULES: {
 const SCALE_BADGE: Record<RuleScaleLevel, { label: string; cls: string }> = {
   personal_exception: {
     label: '1순위 · 개인 예외',
-    cls: 'bg-rose-50 text-rose-700 border-rose-200',
+    cls: 'bg-[#fde6df] text-[#9b2c1a] border-[#b54926]',
   },
   region_default: {
     label: '2순위 · 지역/이주',
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    cls: 'bg-[#e5f3e2] text-[#2c5c34] border-[#4b8045]',
   },
   nation_default: {
     label: '3순위 · 국가 기본값',
-    cls: 'bg-amber-50 text-amber-700 border-amber-200',
+    cls: 'bg-[#fff0c7] text-[#7a4b13] border-[#c28b2c]',
   },
 };
 
@@ -347,18 +348,18 @@ export const DesignDashboard: React.FC = () => {
   };
 
   return (
-    <div className="font-clean-ui flex h-full w-full overflow-hidden bg-slate-50 text-slate-900">
+    <div className="flex h-full w-full overflow-hidden bg-[#f7ecd8] text-[#4a2e1b]">
       {/* 좌측 차시 모듈 사이드바 */}
-      <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-4">
+      <aside className="flex w-58 shrink-0 flex-col justify-between border-r-[2.5px] border-[#4a2e1b]/30 bg-[#efe0c4] p-4">
         <div>
-          <div className="mb-3 px-2">
-            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Curriculum Studio
+          <div className="mb-3 px-1.5">
+            <p className="font-jua text-[11px] tracking-wide text-[#8a5d3b]">
+              CURRICULUM STUDIO
             </p>
-            <h2 className="text-base font-bold text-slate-900">수업 · AI 설계 보드</h2>
+            <h2 className="font-jua text-base text-[#4a2e1b]">수업 · AI 설계 보드</h2>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="space-y-1.5">
             {PERIOD_MODULES.map((m) => {
               const active = selectedPeriodPanel === m.period;
               const done =
@@ -374,34 +375,24 @@ export const DesignDashboard: React.FC = () => {
                   key={m.period}
                   type="button"
                   onClick={() => setSelectedPeriodPanel(m.period)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
+                  className={`juice-btn flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition ${
                     active
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100'
+                      ? 'border-2 border-[#4a2e1b] bg-[#fcf4e4] text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]'
+                      : 'border-2 border-transparent text-[#5c3b23] hover:bg-[#fcf4e4]/65'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          active
-                            ? 'bg-white/20 text-white'
-                            : m.subject === '지리'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-indigo-50 text-indigo-700'
-                        }`}
-                      >
-                        {m.step} · {m.subject}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs font-semibold">{m.title}</p>
-                  </div>
-                  {done && (
                     <span
-                      className={`text-xs font-bold ${
-                        active ? 'text-emerald-300' : 'text-emerald-600'
+                      className={`inline-block rounded-md px-1.5 py-0.5 font-jua text-[10px] text-[#fcf4e4] ${
+                        m.subject === '지리' ? 'bg-[#5e8c52]' : 'bg-[#3c688c]'
                       }`}
                     >
+                      {m.step} · {m.subject}
+                    </span>
+                    <p className="mt-1 font-jua text-xs text-[#4a2e1b]">{m.title}</p>
+                  </div>
+                  {done && (
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#4a2e1b] bg-[#cfe0b4] font-jua text-[11px] text-[#2c4a24]">
                       ✓
                     </span>
                   )}
@@ -411,14 +402,14 @@ export const DesignDashboard: React.FC = () => {
           </nav>
         </div>
 
-        <div className="space-y-2 border-t border-slate-200 pt-3">
+        <div className="border-t-2 border-dashed border-[#4a2e1b]/30 pt-3">
           <button
             type="button"
             onClick={() => {
               setActiveMainTab('game');
               setActiveScene('counter');
             }}
-            className="w-full rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+            className="juice-btn w-full rounded-xl border-2 border-[#4a2e1b] bg-[#f7d479] px-3 py-2.5 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
           >
             라운지 게임으로 이동 →
           </button>
@@ -426,58 +417,76 @@ export const DesignDashboard: React.FC = () => {
       </aside>
 
       {/* 우측 메인 워크스페이스 */}
-      <div className="flex-1 overflow-y-auto p-6">
-        <div className="mx-auto max-w-5xl space-y-5">
+      <div className="cozy-scroll flex-1 overflow-y-auto p-5">
+        <div className="mx-auto max-w-5xl space-y-4">
           {/* ==================== 1차시: 문제 분석 & 가설 ==================== */}
           {selectedPeriodPanel === 1 && (
             <>
               <div className="flex items-center justify-between">
-                <div>
-                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                    1차시 · 지리
-                  </span>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">공항 식탁 실태 & 모둠 가설</h3>
+                <div className="flex items-center gap-3">
+                  <div className="h-11 w-11 shrink-0 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
+                    <CutoutImage
+                      src="/assets/prop-airport-scrapbook.webp"
+                      alt="공항 자료집"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <span className="rounded-md bg-[#5e8c52] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
+                      1차시 · 지리
+                    </span>
+                    <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
+                      공항 식탁 실태 & 모둠 가설
+                    </h3>
+                  </div>
                 </div>
                 {period1Confirmed && (
-                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                    가설 {hypothesisType} 저장됨
+                  <span className="rounded-full border-2 border-[#4a2e1b] bg-[#cfe0b4] px-3 py-1 font-jua text-xs text-[#2c4a24] shadow-[0_2px_0_#4a2e1b]">
+                    가설 {hypothesisType} 확정됨 ✓
                   </span>
                 )}
               </div>
 
-              {/* 3대 핵심 지표 요약 카드 (줄글 제거) */}
-              <div className="grid grid-cols-3 gap-4">
+              {/* 3대 핵심 지표 요약 카드 */}
+              <div className="grid grid-cols-3 gap-3.5">
                 {[
                   {
                     label: '기내 특별식 한계',
                     stat: '단 6종 대범주',
                     desc: '해안 어식·복합 알레르기 세분화 불가',
+                    tone: 'bg-[#fff4d6]',
                   },
                   {
                     label: '메뉴 정보 비대칭',
                     stat: '육수 성분 미표기',
                     desc: '채소 메뉴 속 사골·동물성 육수 혼입',
+                    tone: 'bg-[#fde6df]',
                   },
                   {
                     label: '환승 식재료 폐기',
                     stat: '당일 전량 폐기',
                     desc: '다품종 소량 발주 시 신선재고 손실 급증',
+                    tone: 'bg-[#e6f2e2]',
                   },
                 ].map((c) => (
                   <div
                     key={c.label}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+                    className="rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-4 shadow-[0_3px_0_rgba(74,46,27,0.16)]"
                   >
-                    <p className="text-xs font-medium text-slate-500">{c.label}</p>
-                    <p className="mt-1 text-lg font-bold text-slate-900">{c.stat}</p>
-                    <p className="mt-1 text-xs text-slate-600">{c.desc}</p>
+                    <span
+                      className={`inline-block rounded-md border border-[#4a2e1b]/35 px-2 py-0.5 font-jua text-[11px] ${c.tone}`}
+                    >
+                      {c.label}
+                    </span>
+                    <p className="mt-2 font-jua text-lg text-[#4a2e1b]">{c.stat}</p>
+                    <p className="mt-1 font-gowun text-xs font-bold text-[#6e472b]">{c.desc}</p>
                   </div>
                 ))}
               </div>
 
               {/* 가설 A~D 선택 카드 */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h4 className="text-sm font-bold text-slate-900">모둠 가설 선택 (A~D)</h4>
+              <div className="rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]">
+                <h4 className="font-jua text-sm text-[#4a2e1b]">모둠 가설 선택 (A~D)</h4>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   {(['A', 'B', 'C', 'D'] as const).map((t) => {
                     const p = HYPOTHESIS_PRESETS[t];
@@ -494,19 +503,21 @@ export const DesignDashboard: React.FC = () => {
                             );
                           }
                         }}
-                        className={`rounded-xl border p-3.5 text-left transition ${
+                        className={`juice-btn rounded-xl border-2 p-3.5 text-left transition ${
                           selected
-                            ? 'border-indigo-600 bg-indigo-50/50 ring-1 ring-indigo-600'
-                            : 'border-slate-200 hover:bg-slate-50'
+                            ? 'border-[#4a2e1b] bg-[#fff0c7] shadow-[0_2.5px_0_#4a2e1b]'
+                            : 'border-[#4a2e1b]/35 bg-[#f9f0de] hover:border-[#4a2e1b]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-900">{p.shortTitle}</span>
-                          <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          <span className="font-jua text-xs text-[#4a2e1b]">{p.shortTitle}</span>
+                          <span className="rounded-md border border-[#4a2e1b]/35 bg-[#fcf4e4] px-2 py-0.5 font-jua text-[10px] text-[#6e472b]">
                             {p.expectedProblem}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-xs text-slate-600">원인: {p.cause}</p>
+                        <p className="mt-1.5 font-gowun text-xs font-bold text-[#5c3b23]">
+                          원인: {p.cause}
+                        </p>
                       </button>
                     );
                   })}
@@ -517,7 +528,7 @@ export const DesignDashboard: React.FC = () => {
                     type="text"
                     value={hypoDraftText}
                     onChange={(e) => setHypoDraftText(e.target.value)}
-                    className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                    className="flex-1 rounded-xl border-2 border-[#4a2e1b]/55 bg-white px-3.5 py-2 font-gowun text-xs font-bold text-[#4a2e1b] focus:border-[#4a2e1b] focus:outline-none"
                     placeholder="모둠 가설 한 줄 문장"
                   />
                   <button
@@ -526,13 +537,13 @@ export const DesignDashboard: React.FC = () => {
                       confirmPeriod1Hypothesis(hypoDraftType, hypoDraftText);
                       setP1SavedMsg(`가설 ${hypoDraftType}가 확정되었습니다.`);
                     }}
-                    className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-4 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
                   >
                     가설 확정
                   </button>
                 </div>
                 {p1SavedMsg && (
-                  <p className="mt-2 text-xs font-medium text-emerald-700">{p1SavedMsg}</p>
+                  <p className="mt-2 font-jua text-xs text-[#2f6f3e]">{p1SavedMsg}</p>
                 )}
               </div>
             </>
@@ -542,19 +553,26 @@ export const DesignDashboard: React.FC = () => {
           {selectedPeriodPanel === 2 && (
             <>
               <div className="flex items-center justify-between">
-                <div>
-                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                    2차시 · 정보
-                  </span>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
-                    예시 손님(아담 칸) 3단계 규칙 역추적
-                  </h3>
+                <div className="flex items-center gap-3">
+                  <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-0.5 shadow-[0_2px_0_#4a2e1b]">
+                    <CutoutImage
+                      src="/assets/char-adam-default.webp"
+                      alt="아담 칸"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <span className="rounded-md bg-[#3c688c] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
+                      2차시 · 정보
+                    </span>
+                    <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
+                      예시 손님(아담 칸) 3단계 규칙 역추적
+                    </h3>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">
-                    여권: GBR(영국) · 출발: LHR(런던) · 파키스탄계 할랄 · 땅콩 알레르기
-                  </span>
-                </div>
+                <span className="rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] px-3 py-1 font-jua text-xs text-[#5c3b23] shadow-[0_2px_0_rgba(74,46,27,0.14)]">
+                  여권: GBR(영국) · 출발: LHR(런던) · 파키스탄계 할랄 · 땅콩 알레르기
+                </span>
               </div>
 
               <form
@@ -569,7 +587,7 @@ export const DesignDashboard: React.FC = () => {
                     })
                   );
                 }}
-                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="space-y-3.5 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]"
               >
                 {[
                   {
@@ -590,9 +608,9 @@ export const DesignDashboard: React.FC = () => {
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3"
+                    className="flex items-center justify-between gap-4 rounded-xl border-2 border-[#4a2e1b]/30 bg-[#f6ead3] px-4 py-3"
                   >
-                    <span className="text-xs font-semibold text-slate-800">{row.label}</span>
+                    <span className="font-gowun text-xs font-bold text-[#4a2e1b]">{row.label}</span>
                     <div className="flex shrink-0 gap-1.5">
                       {(
                         [
@@ -605,10 +623,10 @@ export const DesignDashboard: React.FC = () => {
                           key={opt.id}
                           type="button"
                           onClick={() => row.setter(opt.id)}
-                          className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                          className={`juice-btn rounded-lg border-2 px-2.5 py-1 font-jua text-xs transition ${
                             row.val === opt.id
-                              ? 'bg-indigo-600 text-white'
-                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                              ? 'border-[#4a2e1b] bg-[#3c688c] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                              : 'border-[#4a2e1b]/35 bg-[#fcf4e4] text-[#5c3b23] hover:border-[#4a2e1b]'
                           }`}
                         >
                           {opt.text}
@@ -618,18 +636,18 @@ export const DesignDashboard: React.FC = () => {
                   </div>
                 ))}
 
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
-                  <span className="text-xs font-semibold text-slate-800">
+                <div className="flex items-center justify-between rounded-xl border-2 border-[#4a2e1b]/45 bg-[#fff4d6] px-4 py-3">
+                  <span className="font-gowun text-xs font-bold text-[#4a2e1b]">
                     우선순위 충돌 판정: 영국 기본값(허용) vs 이주 할랄 규칙(차단) → 한우 사골육수 처리
                   </span>
                   <div className="flex gap-1.5">
                     <button
                       type="button"
                       onClick={() => setBrothDecision('forbid-beef')}
-                      className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                      className={`juice-btn rounded-lg border-2 px-3 py-1 font-jua text-xs ${
                         brothDecision === 'forbid-beef'
-                          ? 'bg-slate-900 text-white'
-                          : 'border border-slate-200 bg-white text-slate-600'
+                          ? 'border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                          : 'border-[#4a2e1b]/35 bg-[#fcf4e4] text-[#5c3b23]'
                       }`}
                     >
                       사골육수 차단 (지역·이주 우선)
@@ -637,10 +655,10 @@ export const DesignDashboard: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setBrothDecision('allow-beef')}
-                      className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                      className={`juice-btn rounded-lg border-2 px-3 py-1 font-jua text-xs ${
                         brothDecision === 'allow-beef'
-                          ? 'bg-slate-900 text-white'
-                          : 'border border-slate-200 bg-white text-slate-600'
+                          ? 'border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                          : 'border-[#4a2e1b]/35 bg-[#fcf4e4] text-[#5c3b23]'
                       }`}
                     >
                       사골육수 허용 (국가 우선)
@@ -651,28 +669,28 @@ export const DesignDashboard: React.FC = () => {
                 <div className="flex items-center justify-between pt-1">
                   {p2Feedback ? (
                     <span
-                      className={`text-xs font-semibold ${
-                        p2Feedback.passed ? 'text-emerald-700' : 'text-rose-600'
+                      className={`font-jua text-xs ${
+                        p2Feedback.passed ? 'text-[#2f6f3e]' : 'text-[#b54926]'
                       }`}
                     >
                       {p2Feedback.message}
                     </span>
                   ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="font-jua text-xs text-[#754422]">
                       우선순위 공식: 국가 기본값 &lt; 지역·이주 기본값 &lt; 개인 예외
                     </span>
                   )}
                   <div className="flex gap-2">
                     <button
                       type="submit"
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                      className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#6e472b] px-4 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
                     >
                       역추적 검증
                     </button>
                     <button
                       type="button"
                       onClick={() => setCurrentPeriod(3)}
-                      className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f7d479] px-4 py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_2.5px_0_#4a2e1b]"
                     >
                       3차시 게임 시작 →
                     </button>
@@ -687,27 +705,29 @@ export const DesignDashboard: React.FC = () => {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                  <span className="rounded-md bg-[#5e8c52] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
                     3차시 · 지리
                   </span>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
+                  <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
                     식재료 발주 프리셋 & 지리 팩트 등록
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveMainTab('game')}
-                  className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-4 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
                 >
                   첫 영업 게임 실행 →
                 </button>
               </div>
 
               {/* 발주 프리셋 3종 */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]">
                 <div className="mb-3 flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-slate-900">식재료 발주 전략 선택</h4>
-                  <span className="text-xs text-slate-500">현재 잔여 재고 {remainingUnits}단위</span>
+                  <h4 className="font-jua text-sm text-[#4a2e1b]">식재료 발주 전략 선택</h4>
+                  <span className="rounded-lg border border-[#4a2e1b]/35 bg-[#efe0c4] px-2.5 py-0.5 font-jua text-xs text-[#5c3b23]">
+                    잔여 재고 {remainingUnits}단위
+                  </span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {STOCK_PRESETS.map((p) => {
@@ -717,19 +737,21 @@ export const DesignDashboard: React.FC = () => {
                         key={p.id}
                         type="button"
                         onClick={() => selectStockPreset(p.id)}
-                        className={`rounded-xl border p-3.5 text-left transition ${
+                        className={`juice-btn rounded-xl border-2 p-3.5 text-left transition ${
                           active
-                            ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600'
-                            : 'border-slate-200 hover:bg-slate-50'
+                            ? 'border-[#4a2e1b] bg-[#e5f3e2] shadow-[0_2.5px_0_#4a2e1b]'
+                            : 'border-[#4a2e1b]/35 bg-[#f9f0de] hover:border-[#4a2e1b]'
                         }`}
                       >
-                        <p className="text-xs font-bold text-slate-900">{p.name}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">{p.subtitle}</p>
+                        <p className="font-jua text-xs text-[#4a2e1b]">{p.name}</p>
+                        <p className="mt-0.5 font-gowun text-[11px] font-bold text-[#6e472b]">
+                          {p.subtitle}
+                        </p>
                         <div className="mt-2 flex flex-wrap gap-1">
                           {INGREDIENTS.map((ing) => (
                             <span
                               key={ing.id}
-                              className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700"
+                              className="rounded border border-[#4a2e1b]/30 bg-[#fcf4e4] px-1.5 py-0.5 font-jua text-[10px] text-[#4a2e1b]"
                             >
                               {ing.shortName} ×{p.quantities[ing.id]}
                             </span>
@@ -743,8 +765,8 @@ export const DesignDashboard: React.FC = () => {
 
               {/* 지리 팩트 목록 + 간결 추가 폼 */}
               <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-7 space-y-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                  <h4 className="text-sm font-bold text-slate-900">
+                <div className="col-span-7 space-y-2 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]">
+                  <h4 className="font-jua text-sm text-[#4a2e1b]">
                     서빙 연결용 지리 팩트 ({approvedFacts.length})
                   </h4>
                   <div className="space-y-2">
@@ -754,28 +776,30 @@ export const DesignDashboard: React.FC = () => {
                         <div
                           key={f.id}
                           onClick={() => f.status === 'approved' && setSelectedFactCardId(f.id)}
-                          className={`cursor-pointer rounded-xl border p-3 transition ${
+                          className={`cursor-pointer rounded-xl border-2 p-3 transition ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-50/40'
-                              : 'border-slate-200 hover:bg-slate-50'
+                              ? 'border-[#4a2e1b] bg-[#fff0c7] shadow-[0_2px_0_#4a2e1b]'
+                              : 'border-[#4a2e1b]/30 bg-[#f9f0de] hover:border-[#4a2e1b]'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                              <span className="rounded border border-[#4a2e1b]/35 bg-[#fcf4e4] px-1.5 py-0.5 font-jua text-[10px] text-[#5c3b23]">
                                 {f.scale} · {f.regionTag}
                               </span>
-                              <span className="text-xs font-bold text-slate-900">{f.title}</span>
+                              <span className="font-jua text-xs text-[#4a2e1b]">{f.title}</span>
                             </div>
                             <span
-                              className={`text-[11px] font-semibold ${
-                                isSelected ? 'text-indigo-600' : 'text-slate-400'
+                              className={`font-jua text-[11px] ${
+                                isSelected ? 'text-[#9b2c1a]' : 'text-[#8a5d3b]'
                               }`}
                             >
                               {isSelected ? '서빙 근거 선택됨 ✓' : '선택'}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-600">{f.summary}</p>
+                          <p className="mt-1 font-gowun text-xs font-bold text-[#5c3b23]">
+                            {f.summary}
+                          </p>
                         </div>
                       );
                     })}
@@ -803,14 +827,16 @@ export const DesignDashboard: React.FC = () => {
                       setFactSrc2('');
                     }
                   }}
-                  className="col-span-5 space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="col-span-5 space-y-2.5 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]"
                 >
-                  <h4 className="text-sm font-bold text-slate-900">새 지리 팩트 추가 (교차 출처 2건)</h4>
+                  <h4 className="font-jua text-sm text-[#4a2e1b]">
+                    새 지리 팩트 추가 (교차 출처 2건)
+                  </h4>
                   <div className="grid grid-cols-2 gap-2">
                     <select
                       value={factScale}
                       onChange={(e) => setFactScale(e.target.value as GeoFactCard['scale'])}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-jua text-xs text-[#4a2e1b]"
                     >
                       <option value="지역">지역 스케일</option>
                       <option value="이주·개인">이주·개인 스케일</option>
@@ -821,42 +847,42 @@ export const DesignDashboard: React.FC = () => {
                       value={factRegion}
                       onChange={(e) => setFactRegion(e.target.value)}
                       placeholder="지역명 (예: 코치 해안)"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                   </div>
                   <input
                     value={factTitle}
                     onChange={(e) => setFactTitle(e.target.value)}
                     placeholder="팩트 제목"
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    className="w-full rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                   />
                   <input
                     value={factSummary}
                     onChange={(e) => setFactSummary(e.target.value)}
                     placeholder="식문화 핵심 설명 한 줄"
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    className="w-full rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       value={factSrc1}
                       onChange={(e) => setFactSrc1(e.target.value)}
                       placeholder="출처 1 (예: FAO 통계)"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                     <input
                       value={factSrc2}
                       onChange={(e) => setFactSrc2(e.target.value)}
                       placeholder="출처 2 (예: 주정부 자료)"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full rounded-xl bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="juice-btn w-full rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
                   >
                     팩트 카드 등록
                   </button>
-                  {factMsg && <p className="text-[11px] font-medium text-slate-600">{factMsg}</p>}
+                  {factMsg && <p className="font-jua text-[11px] text-[#5c3b23]">{factMsg}</p>}
                 </form>
               </div>
             </>
@@ -867,10 +893,10 @@ export const DesignDashboard: React.FC = () => {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                  <span className="rounded-md bg-[#3c688c] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
                     4차시 · 정보
                   </span>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
+                  <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
                     AI 3단계 규칙 빌더 & 모둠 손님 생성
                   </h3>
                 </div>
@@ -880,10 +906,10 @@ export const DesignDashboard: React.FC = () => {
                       key={g.id}
                       type="button"
                       onClick={() => selectGuest(g.id)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`juice-btn rounded-xl border-2 px-3 py-1.5 font-jua text-xs transition ${
                         activeGuest.id === g.id
-                          ? 'bg-slate-900 text-white'
-                          : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                          ? 'border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4] shadow-[0_2px_0_#4a2e1b]'
+                          : 'border-[#4a2e1b]/45 bg-[#fcf4e4] text-[#4a2e1b] hover:bg-[#efe0c4]'
                       }`}
                     >
                       {g.nameKo}
@@ -895,7 +921,7 @@ export const DesignDashboard: React.FC = () => {
                       setActiveMainTab('game');
                       setActiveScene('kitchen');
                     }}
-                    className="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f7d479] px-3.5 py-1.5 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]"
                   >
                     주방에서 테스트 →
                   </button>
@@ -904,35 +930,35 @@ export const DesignDashboard: React.FC = () => {
 
               <div className="grid grid-cols-12 gap-4">
                 {/* 좌측 7칸: 3단계 규칙 스위치 빌더 */}
-                <div className="col-span-7 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="col-span-7 space-y-3.5 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-slate-900">
+                    <h4 className="font-jua text-sm text-[#4a2e1b]">
                       {activeGuest.nameKo} 규칙 우선순위 테이블
                     </h4>
                     {resolvedRules.hasActiveStereotypeBug ? (
-                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                      <span className="rounded-full border border-[#b54926] bg-[#fde6df] px-2.5 py-0.5 font-jua text-[11px] text-[#9b2c1a]">
                         국가 편향 버그 활성
                       </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      <span className="rounded-full border border-[#2f6f3e] bg-[#e5f5e8] px-2.5 py-0.5 font-jua text-[11px] text-[#2f6f3e]">
                         편향 해결됨 ✓
                       </span>
                     )}
                   </div>
 
                   {/* 실시간 결정론적 추론 결과 */}
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-50 p-3 text-xs">
-                    <span className="font-semibold text-slate-500">최종 차단 식재료:</span>
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl border-2 border-[#4a2e1b]/30 bg-[#f6ead3] p-3 text-xs">
+                    <span className="font-jua text-[#6e472b]">최종 차단 식재료:</span>
                     {INGREDIENTS.filter((i) => resolvedRules.forbiddenSet.has(i.id)).map((i) => (
                       <span
                         key={i.id}
-                        className="rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-800"
+                        className="rounded-md border border-[#b54926] bg-[#fde6df] px-2 py-0.5 font-jua text-[11px] text-[#9b2c1a]"
                       >
                         {i.shortName}
                       </span>
                     ))}
                     {resolvedRules.forbiddenSet.size === 0 && (
-                      <span className="text-slate-400">차단 없음</span>
+                      <span className="font-jua text-[#8a5d3b]">차단 없음</span>
                     )}
                   </div>
 
@@ -952,26 +978,26 @@ export const DesignDashboard: React.FC = () => {
                         return (
                           <div
                             key={rule.id}
-                            className={`flex items-center justify-between rounded-xl border p-3 transition ${
+                            className={`flex items-center justify-between rounded-xl border-2 p-3 transition ${
                               rule.enabled
-                                ? 'border-slate-200 bg-white'
-                                : 'border-slate-100 bg-slate-50 opacity-60'
+                                ? 'border-[#4a2e1b] bg-white shadow-[0_2px_0_rgba(74,46,27,0.14)]'
+                                : 'border-[#4a2e1b]/25 bg-[#f3e6cf] opacity-65'
                             }`}
                           >
                             <div className="space-y-0.5">
                               <div className="flex items-center gap-1.5">
                                 <span
-                                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                                  className={`rounded border px-1.5 py-0.5 font-jua text-[10px] ${badge.cls}`}
                                 >
                                   {badge.label}
                                 </span>
                                 {rule.isStereotypeBug && (
-                                  <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                  <span className="rounded bg-[#b93829] px-1.5 py-0.5 font-jua text-[10px] text-white">
                                     과잉일반화 버그
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs font-bold text-slate-900">
+                              <p className="font-gowun text-xs font-bold text-[#4a2e1b]">
                                 {rule.conditionLabel} → {rule.effectSummary}
                               </p>
                             </div>
@@ -980,13 +1006,13 @@ export const DesignDashboard: React.FC = () => {
                               type="button"
                               disabled={isGeoReadOnly}
                               onClick={() => toggleRuleStamp(activeGuest.id, rule.id)}
-                              className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                                rule.enabled ? 'bg-indigo-600' : 'bg-slate-300'
+                              className={`juice-btn relative h-6 w-12 shrink-0 rounded-full border-2 border-[#4a2e1b] transition ${
+                                rule.enabled ? 'bg-[#5e8c52]' : 'bg-[#d8c6aa]'
                               } disabled:opacity-40`}
                             >
                               <span
-                                className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                                  rule.enabled ? 'translate-x-5' : 'translate-x-0.5'
+                                className={`block h-4 w-4 rounded-full border border-[#4a2e1b] bg-[#fcf4e4] transition-transform ${
+                                  rule.enabled ? 'translate-x-6' : 'translate-x-0.5'
                                 }`}
                               />
                             </button>
@@ -998,13 +1024,13 @@ export const DesignDashboard: React.FC = () => {
                   {/* 1인 1예외 추가 인라인 바 */}
                   <form
                     onSubmit={handleAddExceptionRule}
-                    className="space-y-2 border-t border-slate-100 pt-3"
+                    className="space-y-2 border-t-2 border-dashed border-[#4a2e1b]/25 pt-3"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800">
+                      <span className="font-jua text-[#4a2e1b]">
                         + 1인 1예외 규칙 추가 ({personalCount}/4)
                       </span>
-                      <span className="text-slate-400">
+                      <span className="font-jua text-[11px] text-[#754422]">
                         작성 코드: {ROLE_DEFINITIONS[activeRole].codeSuffix}
                       </span>
                     </div>
@@ -1013,12 +1039,12 @@ export const DesignDashboard: React.FC = () => {
                         value={excCondition}
                         onChange={(e) => setExcCondition(e.target.value)}
                         placeholder="조건 (예: 개인 갑각류 알레르기 확인 시)"
-                        className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="flex-1 rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                       />
                       <select
                         value={excEffect}
                         onChange={(e) => setExcEffect(e.target.value as typeof excEffect)}
-                        className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                        className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2 py-1.5 font-jua text-xs text-[#4a2e1b]"
                       >
                         <option value="forbid-shellfish">생새우 차단</option>
                         <option value="allow-fish">흰살생선 허용</option>
@@ -1027,30 +1053,40 @@ export const DesignDashboard: React.FC = () => {
                       </select>
                       <button
                         type="submit"
-                        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#6e472b] px-3 py-1.5 font-jua text-xs text-[#fcf4e4]"
                       >
                         추가
                       </button>
                     </div>
-                    {ruleMsg && <p className="text-[11px] font-medium text-indigo-700">{ruleMsg}</p>}
+                    {ruleMsg && <p className="font-jua text-[11px] text-[#3c688c]">{ruleMsg}</p>}
                   </form>
                 </div>
 
                 {/* 우측 5칸: 새 AI 손님 생성 스튜디오 */}
-                <div className="col-span-5 space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                  <h4 className="text-sm font-bold text-slate-900">새 AI 환승 손님 설계</h4>
+                <div className="col-span-5 space-y-3 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-9 w-9 shrink-0 rounded-xl border-2 border-[#4a2e1b] bg-[#f6ead3] p-1">
+                      <CutoutImage
+                        src="/assets/prop-npc-sketchbook.webp"
+                        alt="AI 손님 스케치북"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <h4 className="font-jua text-sm text-[#4a2e1b]">새 AI 환승 손님 설계</h4>
+                  </div>
+
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       value={npcName}
                       onChange={(e) => setNpcName(e.target.value)}
                       placeholder="이름 (예: 마테오)"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                     <input
                       value={npcNation}
                       onChange={(e) => setNpcNation(e.target.value)}
                       placeholder="여권 국적 (예: PER)"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -1058,24 +1094,24 @@ export const DesignDashboard: React.FC = () => {
                       value={npcAirport}
                       onChange={(e) => setNpcAirport(e.target.value)}
                       placeholder="출발 지역 (예: LIM 리마)"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                     <input
                       value={npcTrait}
                       onChange={(e) => setNpcTrait(e.target.value)}
                       placeholder="개인 예외 특성"
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                   </div>
                   <input
                     value={npcClue}
                     onChange={(e) => setNpcClue(e.target.value)}
                     placeholder="카운터 첫 주문 대사"
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    className="w-full rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                   />
 
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-50 p-2.5 text-[11px]">
-                    <label className="flex items-center gap-1.5 font-medium text-slate-700">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border-2 border-[#4a2e1b]/30 bg-[#f6ead3] p-2.5 font-jua text-[11px] text-[#4a2e1b]">
+                    <label className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
                         checked={npcNationBias}
@@ -1083,7 +1119,7 @@ export const DesignDashboard: React.FC = () => {
                       />
                       국가 채식 편향 포함
                     </label>
-                    <label className="flex items-center gap-1.5 font-medium text-slate-700">
+                    <label className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
                         checked={npcRegionFish}
@@ -1091,7 +1127,7 @@ export const DesignDashboard: React.FC = () => {
                       />
                       지역 생선 허용
                     </label>
-                    <label className="flex items-center gap-1.5 font-medium text-slate-700">
+                    <label className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
                         checked={npcNoShrimp}
@@ -1099,7 +1135,7 @@ export const DesignDashboard: React.FC = () => {
                       />
                       개인 생새우 차단
                     </label>
-                    <label className="flex items-center gap-1.5 font-medium text-slate-700">
+                    <label className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
                         checked={npcNoBeef}
@@ -1110,13 +1146,13 @@ export const DesignDashboard: React.FC = () => {
                   </div>
 
                   {/* AI 응답 1줄 시범 테스트 */}
-                  <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                  <div className="space-y-1.5 border-t-2 border-dashed border-[#4a2e1b]/25 pt-2.5">
                     <div className="flex gap-1.5">
                       <input
                         value={npcPreviewQ}
                         onChange={(e) => setNpcPreviewQ(e.target.value)}
                         placeholder="시범 질문 입력 (예: 어떤 국물 좋아하세요?)"
-                        className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="flex-1 rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]"
                       />
                       <button
                         type="button"
@@ -1132,13 +1168,13 @@ export const DesignDashboard: React.FC = () => {
                           setNpcTesting(false);
                           setNpcPreviewA(res.ok ? res.answer : res.blockedReason ?? '차단됨');
                         }}
-                        className="rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                        className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f7d479] px-2.5 py-1.5 font-jua text-xs text-[#4a2e1b]"
                       >
-                        {npcTesting ? '...' : 'AI 응답 테스트'}
+                        {npcTesting ? '...' : 'AI 테스트'}
                       </button>
                     </div>
                     {npcPreviewA && (
-                      <p className="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-xs text-indigo-900">
+                      <p className="rounded-xl border border-[#4a2e1b]/35 bg-[#fff4d6] px-2.5 py-1.5 font-gowun text-xs font-bold text-[#4a2e1b]">
                         “{npcPreviewA}”
                       </p>
                     )}
@@ -1156,11 +1192,11 @@ export const DesignDashboard: React.FC = () => {
                           : `${created.nameKo} 손님이 라운지 게임에 투입되었습니다!`
                       );
                     }}
-                    className="w-full rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+                    className="juice-btn w-full rounded-xl border-2 border-[#4a2e1b] bg-[#d96b43] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b] disabled:opacity-40"
                   >
                     손님 생성 & 게임 투입
                   </button>
-                  {npcMsg && <p className="text-[11px] font-semibold text-emerald-700">{npcMsg}</p>}
+                  {npcMsg && <p className="font-jua text-[11px] text-[#2f6f3e]">{npcMsg}</p>}
                 </div>
               </div>
             </>
@@ -1171,10 +1207,10 @@ export const DesignDashboard: React.FC = () => {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                  <span className="rounded-md bg-[#3c688c] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
                     5차시 · 정보
                   </span>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
+                  <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
                     엣지 케이스 무대기 버그 바운티
                   </h3>
                 </div>
@@ -1184,10 +1220,10 @@ export const DesignDashboard: React.FC = () => {
                       key={g.id}
                       type="button"
                       onClick={() => selectGuest(g.id)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      className={`juice-btn rounded-xl border-2 px-3 py-1.5 font-jua text-xs ${
                         activeGuest.id === g.id
-                          ? 'bg-slate-900 text-white'
-                          : 'border border-slate-200 bg-white text-slate-700'
+                          ? 'border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4] shadow-[0_2px_0_#4a2e1b]'
+                          : 'border-[#4a2e1b]/45 bg-[#fcf4e4] text-[#4a2e1b]'
                       }`}
                     >
                       {g.nameKo}
@@ -1196,20 +1232,22 @@ export const DesignDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]">
+                <div className="flex items-center justify-between border-b-2 border-dashed border-[#4a2e1b]/25 pb-3">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{bountyResult.edgeCaseTitle}</p>
-                    <p className="mt-0.5 text-xs text-slate-600">{bountyResult.summary}</p>
+                    <p className="font-jua text-sm text-[#4a2e1b]">{bountyResult.edgeCaseTitle}</p>
+                    <p className="mt-0.5 font-gowun text-xs font-bold text-[#6e472b]">
+                      {bountyResult.summary}
+                    </p>
                   </div>
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    className={`rounded-full border-2 px-3 py-1 font-jua text-xs ${
                       bountyResult.passed
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-rose-100 text-rose-700'
+                        ? 'border-[#2f6f3e] bg-[#e5f5e8] text-[#2f6f3e]'
+                        : 'border-[#b54926] bg-[#fde6df] text-[#9b2c1a]'
                     }`}
                   >
-                    {bountyResult.passed ? 'ALL PASS' : 'PATCH NEEDED'}
+                    {bountyResult.passed ? 'ALL PASS ✓' : 'PATCH NEEDED'}
                   </span>
                 </div>
 
@@ -1217,25 +1255,21 @@ export const DesignDashboard: React.FC = () => {
                   {bountyResult.cases.map((c) => (
                     <div
                       key={c.title}
-                      className={`rounded-xl border p-3.5 ${
+                      className={`rounded-xl border-2 p-3.5 ${
                         c.ok
-                          ? 'border-emerald-200 bg-emerald-50/40'
-                          : 'border-rose-200 bg-rose-50/40'
+                          ? 'border-[#2f6f3e] bg-[#edf7ee]'
+                          : 'border-[#b54926] bg-[#fef0ec]'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`rounded px-2 py-0.5 text-[10px] font-bold ${
-                            c.ok
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-rose-600 text-white'
-                          }`}
-                        >
-                          {c.ok ? 'PASS' : 'FAIL'}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs font-bold text-slate-900">{c.title}</p>
-                      <p className="mt-1 text-xs text-slate-600">{c.detail}</p>
+                      <span
+                        className={`rounded-md px-2 py-0.5 font-jua text-[10px] text-[#fcf4e4] ${
+                          c.ok ? 'bg-[#5e8c52]' : 'bg-[#b93829]'
+                        }`}
+                      >
+                        {c.ok ? 'PASS' : 'FAIL'}
+                      </span>
+                      <p className="mt-2 font-jua text-xs text-[#4a2e1b]">{c.title}</p>
+                      <p className="mt-1 font-gowun text-xs font-bold text-[#5c3b23]">{c.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -1244,14 +1278,14 @@ export const DesignDashboard: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedPeriodPanel(4)}
-                    className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f9f0de] px-4 py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]"
                   >
                     4차시 규칙 빌더에서 수정
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveMainTab('game')}
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#f7d479] px-4 py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_2px_0_#4a2e1b]"
                   >
                     교류 손님 게임 서빙 →
                   </button>
@@ -1265,15 +1299,15 @@ export const DesignDashboard: React.FC = () => {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                  <span className="rounded-md bg-[#5e8c52] px-2 py-0.5 font-jua text-[11px] text-[#fcf4e4]">
                     6차시 · 지리 결산
                   </span>
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
+                  <h3 className="mt-0.5 font-jua text-xl text-[#4a2e1b]">
                     영업 데이터 결산 & 공항 식탁 해결안
                   </h3>
                 </div>
                 {closingProposal && (
-                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  <span className="rounded-full border-2 border-[#4a2e1b] bg-[#cfe0b4] px-3 py-1 font-jua text-xs text-[#2c4a24] shadow-[0_2px_0_#4a2e1b]">
                     제출 완료 ({closingProposal.submittedAt})
                   </span>
                 )}
@@ -1285,15 +1319,21 @@ export const DesignDashboard: React.FC = () => {
                   { label: '평균 포용 지수', value: `${avgInclusion}점`, sub: '식이·지역 존중' },
                   { label: '폐기 감축 지수', value: `${avgWaste}점`, sub: '공통 채수 활용' },
                   { label: '지리 근거 지수', value: `${avgGeo}점`, sub: '교차 출처 팩트' },
-                  { label: '마감 잔여 재고', value: `${remainingUnits}단위`, sub: `누적 서빙 ${servingHistory.length}회` },
+                  {
+                    label: '마감 잔여 재고',
+                    value: `${remainingUnits}단위`,
+                    sub: `누적 서빙 ${servingHistory.length}회`,
+                  },
                 ].map((k) => (
                   <div
                     key={k.label}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+                    className="rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-4 shadow-[0_3px_0_rgba(74,46,27,0.16)]"
                   >
-                    <p className="text-xs font-medium text-slate-500">{k.label}</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">{k.value}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">{k.sub}</p>
+                    <p className="font-jua text-xs text-[#754422]">{k.label}</p>
+                    <p className="mt-1 font-jua text-2xl text-[#4a2e1b]">{k.value}</p>
+                    <p className="mt-0.5 font-gowun text-[11px] font-bold text-[#6e472b]">
+                      {k.sub}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -1309,10 +1349,12 @@ export const DesignDashboard: React.FC = () => {
                   });
                   setP6Msg('6차시 공항 식탁 해결안이 교사 대시보드에 저장되었습니다.');
                 }}
-                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="space-y-4 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-5 shadow-[0_3px_0_rgba(74,46,27,0.16)]"
               >
                 <div>
-                  <p className="text-xs font-bold text-slate-800">핵심 개선 전략 선택 (복수 선택)</p>
+                  <p className="font-jua text-xs text-[#4a2e1b]">
+                    핵심 개선 전략 선택 (복수 선택)
+                  </p>
                   <div className="mt-2 grid grid-cols-3 gap-2.5">
                     {PROPOSAL_CHIPS.map((chip) => {
                       const active = stamps.includes(chip.id);
@@ -1327,16 +1369,16 @@ export const DesignDashboard: React.FC = () => {
                                 : [...prev, chip.id]
                             )
                           }
-                          className={`rounded-xl border p-3 text-left transition ${
+                          className={`juice-btn rounded-xl border-2 p-3 text-left transition ${
                             active
-                              ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600'
-                              : 'border-slate-200 hover:bg-slate-50'
+                              ? 'border-[#4a2e1b] bg-[#fff0c7] shadow-[0_2px_0_#4a2e1b]'
+                              : 'border-[#4a2e1b]/35 bg-[#f9f0de] hover:border-[#4a2e1b]'
                           }`}
                         >
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                          <span className="rounded border border-[#4a2e1b]/30 bg-[#fcf4e4] px-1.5 py-0.5 font-jua text-[10px] text-[#5c3b23]">
                             {chip.tag}
                           </span>
-                          <p className="mt-1.5 text-xs font-bold text-slate-900">{chip.title}</p>
+                          <p className="mt-1.5 font-jua text-xs text-[#4a2e1b]">{chip.title}</p>
                         </button>
                       );
                     })}
@@ -1345,39 +1387,39 @@ export const DesignDashboard: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    <label className="mb-1 block font-jua text-xs text-[#4a2e1b]">
                       우리 지역 공항 식탁 해결안 (한 줄)
                     </label>
                     <input
                       value={solutionLine}
                       onChange={(e) => setSolutionLine(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                      className="w-full rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-3 py-2 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    <label className="mb-1 block font-jua text-xs text-[#4a2e1b]">
                       발견한 AI 규칙의 한계와 성찰 (한 줄)
                     </label>
                     <input
                       value={aiLimitLine}
                       onChange={(e) => setAiLimitLine(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                      className="w-full rounded-xl border-2 border-[#4a2e1b]/45 bg-white px-3 py-2 font-gowun text-xs font-bold text-[#4a2e1b]"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-slate-400">
+                  <span className="font-gowun text-xs font-bold text-[#754422]">
                     * 게임 점수는 성적에 반영되지 않으며 과정형 성찰 자료로만 활용됩니다.
                   </span>
                   <button
                     type="submit"
-                    className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] px-5 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_2.5px_0_#4a2e1b]"
                   >
                     해결안 저장
                   </button>
                 </div>
-                {p6Msg && <p className="text-xs font-semibold text-emerald-700">{p6Msg}</p>}
+                {p6Msg && <p className="font-jua text-xs text-[#2f6f3e]">{p6Msg}</p>}
               </form>
             </>
           )}
