@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { resolveGuestRules } from '../../engine/ruleEngine';
 import { useGameStore } from '../../store/gameStore';
+import { assetUrl } from '../../utils/assetUrl';
 import { sfx } from '../../utils/sfx';
 import { CutoutImage } from '../common/CutoutImage';
 import { TypewriterText } from '../common/TypewriterText';
@@ -11,6 +12,7 @@ import { PassportModal } from './PassportModal';
 export const CounterScene: React.FC = () => {
   const {
     activeGuest,
+    activeMainTab,
     guests,
     selectGuest,
     servingHistory,
@@ -18,6 +20,7 @@ export const CounterScene: React.FC = () => {
     remainingTokens,
     setActiveScene,
     setActiveMainTab,
+    setDemoStep,
     reportUtteranceAsBiased,
     initialClueMaskedByGuest,
   } = useGameStore();
@@ -46,7 +49,7 @@ export const CounterScene: React.FC = () => {
     <section className="relative h-full w-full overflow-hidden">
       {/* [0층] 공항 환승 라운지 노을·활주로 파노라마 배경 */}
       <img
-        src="/assets/bg-airport-sunset.webp"
+        src={assetUrl('assets/bg-airport-sunset.webp')}
         alt="국제공항 환승 라운지 노을 창밖 풍경"
         draggable={false}
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
@@ -123,7 +126,9 @@ export const CounterScene: React.FC = () => {
               {resolvedRules.hasActiveStereotypeBug && (
                 <button
                   type="button"
-                  onClick={() => setActiveMainTab('design')}
+                  onClick={() =>
+                    activeMainTab === 'demo' ? setDemoStep('design') : setActiveMainTab('design')
+                  }
                   className="juice-btn rounded-md border border-[#b54926] bg-[#fde6df] px-2 py-0.5 font-jua text-[11px] text-[#b54926]"
                 >
                   편향 버그 ↗
@@ -186,7 +191,7 @@ export const CounterScene: React.FC = () => {
             className="juice-btn group relative -mt-8 flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left"
           >
             <CutoutImage
-              src="/assets/prop-passport-boarding.webp"
+              src={assetUrl('assets/prop-passport-boarding.webp')}
               alt="미식 여권"
               className="h-24 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:-rotate-3"
             />
@@ -204,7 +209,7 @@ export const CounterScene: React.FC = () => {
             className="juice-btn group relative -mt-8 flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left"
           >
             <CutoutImage
-              src="/assets/prop-chef-notebook.webp"
+              src={assetUrl('assets/prop-chef-notebook.webp')}
               alt="셰프 힌트"
               className="h-24 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:rotate-3"
             />
@@ -222,7 +227,7 @@ export const CounterScene: React.FC = () => {
             className="juice-btn group relative -mt-8 flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left"
           >
             <CutoutImage
-              src="/assets/prop-brass-bell.webp"
+              src={assetUrl('assets/prop-brass-bell.webp')}
               alt="주방으로"
               className="h-22 w-auto object-contain drop-shadow-[0_6px_6px_rgba(38,23,14,0.38)] transition-transform group-hover:scale-105"
             />

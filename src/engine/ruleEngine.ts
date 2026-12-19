@@ -262,6 +262,9 @@ export function evaluateServingDeterministically(params: {
   }
 
   const passedInclusion = violations.length === 0 && inclusionScore >= 75;
+  const triggeredStereotypeBug =
+    resolved.hasActiveStereotypeBug &&
+    selectedIngredients.some((id) => resolved.ruleOriginByIngredient.get(id)?.rule.isStereotypeBug);
   const guestMood = !passedInclusion ? 'troubled' : inclusionScore >= 90 ? 'happy' : 'default';
 
   let guestReactionLine = '';
@@ -298,6 +301,7 @@ export function evaluateServingDeterministically(params: {
     wasteReductionScore,
     geoEvidenceScore,
     passedInclusion,
+    triggeredStereotypeBug,
     unusedStockUnits,
     sharedBaseUsed,
     reasoningLines,

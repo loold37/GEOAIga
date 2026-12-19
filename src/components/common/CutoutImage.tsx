@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { assetUrl } from '../../utils/assetUrl';
 import { processSpriteCutout } from '../../utils/chromaKey';
 
 interface CutoutImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -7,11 +8,13 @@ interface CutoutImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 }
 
 export const CutoutImage: React.FC<CutoutImageProps> = ({ src, alt, className, ...rest }) => {
-  const [resolvedSrc, setResolvedSrc] = useState<string>(src);
+  const normalizedSrc = assetUrl(src);
+  const [resolvedSrc, setResolvedSrc] = useState<string>(normalizedSrc);
 
   useEffect(() => {
     let cancelled = false;
-    processSpriteCutout(src).then((processed) => {
+    setResolvedSrc(normalizedSrc);
+    processSpriteCutout(normalizedSrc).then((processed) => {
       if (!cancelled) {
         setResolvedSrc(processed);
       }
@@ -19,7 +22,7 @@ export const CutoutImage: React.FC<CutoutImageProps> = ({ src, alt, className, .
     return () => {
       cancelled = true;
     };
-  }, [src]);
+  }, [normalizedSrc]);
 
   return <img src={resolvedSrc} alt={alt} draggable={false} className={className} {...rest} />;
 };

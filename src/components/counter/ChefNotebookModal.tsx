@@ -1,6 +1,7 @@
 import React from 'react';
 import { getChefCoachScaffolding } from '../../engine/safetyFilter';
 import { useGameStore } from '../../store/gameStore';
+import { assetUrl } from '../../utils/assetUrl';
 import { CutoutImage } from '../common/CutoutImage';
 
 interface ChefNotebookModalProps {
@@ -39,7 +40,7 @@ export const ChefNotebookModal: React.FC<ChefNotebookModalProps> = ({ onClose })
         <div className="mt-4 grid grid-cols-12 items-center gap-4">
           <div className="kraft-surface col-span-4 flex flex-col items-center rounded-2xl border-2 border-[#4a2e1b] p-3 text-center">
             <CutoutImage
-              src="/assets/coach-chef-seo.webp"
+              src={assetUrl('assets/coach-chef-seo.webp')}
               alt="헤드셰프 서윤"
               className="max-h-48 w-auto object-contain drop-shadow-[0_4px_0_rgba(74,46,27,0.18)]"
             />

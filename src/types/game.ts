@@ -155,6 +155,7 @@ export interface ServingEvaluationResult {
   wasteReductionScore: number;
   geoEvidenceScore: number;
   passedInclusion: boolean;
+  triggeredStereotypeBug?: boolean;
   unusedStockUnits: number;
   sharedBaseUsed: boolean;
   reasoningLines: RuleReasoningLine[];

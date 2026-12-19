@@ -22,6 +22,8 @@ export const TopGameHud: React.FC = () => {
   const {
     activeMainTab,
     setActiveMainTab,
+    demoStep,
+    setDemoStep,
     currentPeriod,
     setCurrentPeriod,
     activeRole,
@@ -55,6 +57,7 @@ export const TopGameHud: React.FC = () => {
   };
 
   const mainTabs: { id: MainAppTab; label: string; activeBg: string; badge?: number }[] = [
+    { id: 'demo', label: '시연 모드', activeBg: 'bg-[#f7d479] text-[#4a2e1b]' },
     { id: 'game', label: '라운지 게임', activeBg: 'bg-[#d96b43] text-[#fcf4e4]' },
     { id: 'design', label: '설계 대시보드', activeBg: 'bg-[#5e8c52] text-[#fcf4e4]' },
     {
@@ -67,7 +70,7 @@ export const TopGameHud: React.FC = () => {
 
   return (
     <header className="relative z-40 flex h-[58px] w-full shrink-0 items-center justify-between gap-3 border-b-[3px] border-[#4a2e1b] bg-[#f4e2c1] px-4 text-[#4a2e1b] shadow-[0_2px_0_rgba(74,46,27,0.16)]">
-      {/* 좌측: 브랜드 + 3대 메인 뷰 탭 */}
+      {/* 좌측: 브랜드 + 4대 메인 뷰 탭 */}
       <div className="flex shrink-0 items-center gap-3">
         <span className="font-jua text-base tracking-tight text-[#4a2e1b]">World Kitchen</span>
 
@@ -97,42 +100,70 @@ export const TopGameHud: React.FC = () => {
         </div>
       </div>
 
-      {/* 중앙: 1~6차시 빠른 전환 + 역할 선택 */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="flex items-center gap-1 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
-          {PERIOD_TABS.map((p) => {
-            const active = currentPeriod === p.period;
-            return (
-              <button
-                key={p.period}
-                type="button"
-                onClick={() => setCurrentPeriod(p.period)}
-                className={`juice-btn rounded-xl px-2.5 py-1 font-jua text-xs whitespace-nowrap transition ${
-                  active
-                    ? 'border border-[#4a2e1b] bg-[#f7d479] text-[#4a2e1b] shadow-[0_1.5px_0_#4a2e1b]'
-                    : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
-                }`}
-              >
-                {p.label}
-              </button>
-            );
-          })}
+      {/* 중앙: 시연 모드일 때는 2단계 스텝 바 / 일반 모드일 때는 1~6차시 + 역할 */}
+      {activeMainTab === 'demo' ? (
+        <div className="flex shrink-0 items-center gap-1.5 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
+          <button
+            type="button"
+            onClick={() => setDemoStep('design')}
+            className={`juice-btn rounded-xl px-3 py-1 font-jua text-xs transition ${
+              demoStep === 'design'
+                ? 'border border-[#4a2e1b] bg-[#5e8c52] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
+            }`}
+          >
+            ① 간단한 AI 설계
+          </button>
+          <span className="font-jua text-xs text-[#8a5d3b]">→</span>
+          <button
+            type="button"
+            onClick={() => setDemoStep('play')}
+            className={`juice-btn rounded-xl px-3 py-1 font-jua text-xs transition ${
+              demoStep === 'play'
+                ? 'border border-[#4a2e1b] bg-[#d96b43] text-[#fcf4e4] shadow-[0_1.5px_0_#4a2e1b]'
+                : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
+            }`}
+          >
+            ② 게임 체험 (틀린 답 · 맞는 답)
+          </button>
         </div>
+      ) : (
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-1 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
+            {PERIOD_TABS.map((p) => {
+              const active = currentPeriod === p.period;
+              return (
+                <button
+                  key={p.period}
+                  type="button"
+                  onClick={() => setCurrentPeriod(p.period)}
+                  className={`juice-btn rounded-xl px-2.5 py-1 font-jua text-xs whitespace-nowrap transition ${
+                    active
+                      ? 'border border-[#4a2e1b] bg-[#f7d479] text-[#4a2e1b] shadow-[0_1.5px_0_#4a2e1b]'
+                      : 'text-[#5c3b23] hover:bg-[#ebd7b5]'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
 
-        <select
-          aria-label="4역할 순환 코드"
-          value={activeRole}
-          onChange={(e) => setActiveRole(e.target.value as StudentRoleId)}
-          title={ROLE_DEFINITIONS[activeRole].duty}
-          className="rounded-xl border-2 border-[#4a2e1b] bg-[#e8f0dc] px-2.5 py-1 font-jua text-xs text-[#35532d] shadow-[0_2px_0_#4a2e1b] focus:outline-none"
-        >
-          {(['Gate', 'Geo', 'Chef', 'Eco'] as const).map((r) => (
-            <option key={r} value={r}>
-              {r} 역할
-            </option>
-          ))}
-        </select>
-      </div>
+          <select
+            aria-label="4역할 순환 코드"
+            value={activeRole}
+            onChange={(e) => setActiveRole(e.target.value as StudentRoleId)}
+            title={ROLE_DEFINITIONS[activeRole].duty}
+            className="rounded-xl border-2 border-[#4a2e1b] bg-[#e8f0dc] px-2.5 py-1 font-jua text-xs text-[#35532d] shadow-[0_2px_0_#4a2e1b] focus:outline-none"
+          >
+            {(['Gate', 'Geo', 'Chef', 'Eco'] as const).map((r) => (
+              <option key={r} value={r}>
+                {r} 역할
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* 우측: Groq 상태 · 사운드 · 리셋 */}
       <div className="flex shrink-0 items-center gap-1.5">
@@ -176,7 +207,9 @@ export const TopGameHud: React.FC = () => {
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
                 placeholder={
-                  envKeyLoaded ? '.env.local 키 사용 중 (직접 입력 시 덮어씀)' : 'gsk_... 키 붙여넣기'
+                  envKeyLoaded
+                    ? '.env.local 키 사용 중 (직접 입력 시 덮어씀)'
+                    : '발급받은 Groq API 키 붙여넣기'
                 }
                 className="mb-2 w-full rounded-xl border-2 border-[#4a2e1b] bg-white px-2.5 py-1.5 text-xs focus:outline-none"
               />

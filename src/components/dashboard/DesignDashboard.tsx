@@ -9,6 +9,7 @@ import { askGuestHybridLLM } from '../../engine/llmClient';
 import { resolveGuestRules, runEdgeCaseBugBounty } from '../../engine/ruleEngine';
 import { maskPersonalInfo } from '../../engine/safetyFilter';
 import { useGameStore } from '../../store/gameStore';
+import { assetUrl } from '../../utils/assetUrl';
 import { CutoutImage } from '../common/CutoutImage';
 import type {
   GeoFactCard,
@@ -56,9 +57,9 @@ const PROPOSAL_CHIPS: { id: ProposalStampId; title: string; tag: string }[] = [
 ];
 
 const DEFAULT_CUSTOM_SPRITES = {
-  default: '/assets/char-surin-default.webp',
-  happy: '/assets/char-surin-happy.webp',
-  troubled: '/assets/char-surin-troubled.webp',
+  default: assetUrl('assets/char-surin-default.webp'),
+  happy: assetUrl('assets/char-surin-happy.webp'),
+  troubled: assetUrl('assets/char-surin-troubled.webp'),
 };
 
 export const DesignDashboard: React.FC = () => {
@@ -426,7 +427,7 @@ export const DesignDashboard: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <div className="h-11 w-11 shrink-0 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1 shadow-[0_2px_0_#4a2e1b]">
                     <CutoutImage
-                      src="/assets/prop-airport-scrapbook.webp"
+                      src={assetUrl('assets/prop-airport-scrapbook.webp')}
                       alt="공항 자료집"
                       className="h-full w-full object-contain"
                     />
@@ -556,7 +557,7 @@ export const DesignDashboard: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-0.5 shadow-[0_2px_0_#4a2e1b]">
                     <CutoutImage
-                      src="/assets/char-adam-default.webp"
+                      src={assetUrl('assets/char-adam-default.webp')}
                       alt="아담 칸"
                       className="h-full w-full object-contain"
                     />
@@ -1067,7 +1068,7 @@ export const DesignDashboard: React.FC = () => {
                   <div className="flex items-center gap-2.5">
                     <div className="h-9 w-9 shrink-0 rounded-xl border-2 border-[#4a2e1b] bg-[#f6ead3] p-1">
                       <CutoutImage
-                        src="/assets/prop-npc-sketchbook.webp"
+                        src={assetUrl('assets/prop-npc-sketchbook.webp')}
                         alt="AI 손님 스케치북"
                         className="h-full w-full object-contain"
                       />

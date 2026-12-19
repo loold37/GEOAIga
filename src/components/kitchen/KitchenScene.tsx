@@ -3,21 +3,23 @@ import { INGREDIENTS } from '../../data/seedData';
 import { resolveGuestRules } from '../../engine/ruleEngine';
 import { useGameStore } from '../../store/gameStore';
 import type { IngredientId } from '../../types/game';
+import { assetUrl } from '../../utils/assetUrl';
 import { CutoutImage } from '../common/CutoutImage';
 import { ReceiptModal } from './ReceiptModal';
 
 const INGREDIENT_SPRITES: Record<IngredientId, string> = {
-  'coconut-veg-broth': '/assets/ing-coconut-broth.webp',
-  'beef-bone-broth': '/assets/ing-beef-broth.webp',
-  'white-fish': '/assets/ing-white-fish.webp',
-  'tofu-veggie': '/assets/ing-tofu-veggie.webp',
-  'shrimp-shellfish': '/assets/ing-shrimp-shellfish.webp',
-  'kerala-curry-spice': '/assets/ing-kerala-spice.webp',
+  'coconut-veg-broth': assetUrl('assets/ing-coconut-broth.webp'),
+  'beef-bone-broth': assetUrl('assets/ing-beef-broth.webp'),
+  'white-fish': assetUrl('assets/ing-white-fish.webp'),
+  'tofu-veggie': assetUrl('assets/ing-tofu-veggie.webp'),
+  'shrimp-shellfish': assetUrl('assets/ing-shrimp-shellfish.webp'),
+  'kerala-curry-spice': assetUrl('assets/ing-kerala-spice.webp'),
 };
 
 export const KitchenScene: React.FC = () => {
   const {
     activeGuest,
+    activeMainTab,
     currentStock,
     bowlIngredients,
     toggleBowlIngredient,
@@ -28,6 +30,7 @@ export const KitchenScene: React.FC = () => {
     serveCurrentBowl,
     setActiveScene,
     setActiveMainTab,
+    setDemoStep,
   } = useGameStore();
 
   const [kitchenNotice, setKitchenNotice] = useState<string | null>(null);
@@ -63,7 +66,7 @@ export const KitchenScene: React.FC = () => {
     <section className="relative flex h-full w-full flex-col overflow-hidden p-5">
       {/* 0층: 오픈 키친 일러스트 배경 */}
       <img
-        src="/assets/bg-kitchen-station.webp"
+        src={assetUrl('assets/bg-kitchen-station.webp')}
         alt="환승 라운지 오픈 키친"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90"
       />
@@ -88,10 +91,14 @@ export const KitchenScene: React.FC = () => {
           {resolvedRules.hasActiveStereotypeBug && (
             <button
               type="button"
-              onClick={() => setActiveMainTab('design')}
+              onClick={() =>
+                activeMainTab === 'demo' ? setDemoStep('design') : setActiveMainTab('design')
+              }
               className="juice-btn rounded-xl border-2 border-[#b54926] bg-[#fde6df] px-3 py-1 font-jua text-xs text-[#b54926]"
             >
-              AI 규칙 수정 필요 (설계 대시보드 ↗)
+              {activeMainTab === 'demo'
+                ? 'AI 국가 편향 활성 (① AI 설계로 이동 ↗)'
+                : 'AI 규칙 수정 필요 (설계 대시보드 ↗)'}
             </button>
           )}
           <span className="rounded-xl border border-[#4a2e1b]/40 bg-[#f6ead3] px-3 py-1 font-jua text-xs text-[#4a2e1b]">
@@ -183,7 +190,7 @@ export const KitchenScene: React.FC = () => {
             )}
 
             <CutoutImage
-              src="/assets/prop-ceramic-bowl.webp"
+              src={assetUrl('assets/prop-ceramic-bowl.webp')}
               alt="세라믹 조리 그릇"
               className="h-full w-full object-contain drop-shadow-[0_8px_0_rgba(45,25,10,0.42)]"
             />
@@ -236,7 +243,7 @@ export const KitchenScene: React.FC = () => {
             >
               <div className="h-11 w-12 transition-transform group-hover:rotate-6">
                 <CutoutImage
-                  src="/assets/prop-brass-bell.webp"
+                  src={assetUrl('assets/prop-brass-bell.webp')}
                   alt="황동 서빙 벨"
                   className="h-full w-full object-contain"
                 />

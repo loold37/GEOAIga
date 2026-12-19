@@ -17,8 +17,7 @@ export function stripThinkTags(raw: string): string {
 }
 
 export function hasEnvGroqKey(): boolean {
-  const envKey = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-    ?.VITE_GROQ_API_KEY;
+  const envKey = import.meta.env.VITE_GROQ_API_KEY as string | undefined;
   return Boolean(envKey?.trim());
 }
 
@@ -27,8 +26,7 @@ export function getStoredGroqKey(): string {
     const sessionKey = window.sessionStorage.getItem(GROQ_SESSION_KEY)?.trim();
     if (sessionKey) return sessionKey;
   }
-  const envKey = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-    ?.VITE_GROQ_API_KEY;
+  const envKey = import.meta.env.VITE_GROQ_API_KEY as string | undefined;
   return envKey?.trim() ?? '';
 }
 
@@ -38,7 +36,7 @@ export async function verifyGroqKeyConnection(candidateKey: string): Promise<{
 }> {
   const trimmed = candidateKey.trim() || getStoredGroqKey();
   if (!trimmed) {
-    return { ok: false, message: 'Groq API 키(gsk_...)를 먼저 입력해 주세요.' };
+    return { ok: false, message: '발급받은 Groq API 키를 먼저 입력해 주세요.' };
   }
   try {
     const res = await fetch(GROQ_MODELS_ENDPOINT, {

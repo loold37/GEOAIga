@@ -2,6 +2,7 @@ import React from 'react';
 import { TopGameHud } from './components/common/TopGameHud';
 import { CounterScene } from './components/counter/CounterScene';
 import { DesignDashboard } from './components/dashboard/DesignDashboard';
+import { DemoShowcaseView } from './components/demo/DemoShowcaseView';
 import { KitchenScene } from './components/kitchen/KitchenScene';
 import { Period4TimeoutModal } from './components/teacher/Period4TimeoutModal';
 import { TeacherDashboardView } from './components/teacher/TeacherDashboardView';
@@ -39,7 +40,9 @@ const AppShellInner: React.FC = () => {
 
         {/* 메인 콘텐츠 영역 */}
         <div className="relative flex-1 overflow-hidden">
-          {activeMainTab === 'game' ? (
+          {activeMainTab === 'demo' ? (
+            <DemoShowcaseView />
+          ) : activeMainTab === 'game' ? (
             <div
               className="flex h-full w-[200%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{

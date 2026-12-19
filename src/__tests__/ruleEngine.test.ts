@@ -9,6 +9,7 @@ import {
 } from '../engine/llmClient';
 import { evaluateServingDeterministically, resolveGuestRules, runEdgeCaseBugBounty } from '../engine/ruleEngine';
 import { checkInputSafety, detectOvergeneralization, maskPersonalInfo } from '../engine/safetyFilter';
+import { assetUrl } from '../utils/assetUrl';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -198,5 +199,60 @@ describe('World Kitchen deterministic ruleEngine & safetyFilter', () => {
     expect(usedBodies[1]?.model).toBe(FALLBACK_GROQ_MODEL);
     expect(chatRes.source).toBe('groq-llm');
     expect(chatRes.answer).toBe('저는 갑각류 알레르기가 있어 새우는 못 먹어요!');
+  });
+
+  it('distinguishes demo mode wrong-recipe, wrong-bias, and right-answer verdicts cleanly', () => {
+    const keralaFact = INITIAL_GEO_FACTS.find((f) => f.id === 'fact-kerala-coast')!;
+
+    // 1) 틀린 답 ②: AI 국가 편향 미패치 상태에서 케랄라 생선 커리 서빙 -> triggeredStereotypeBug: true
+    const biasedRaj = structuredClone(INITIAL_GUESTS[0]);
+    const wrongBiasEval = evaluateServingDeterministically({
+      guest: biasedRaj,
+      selectedIngredients: ['coconut-veg-broth', 'white-fish', 'kerala-curry-spice'],
+      selectedFactCard: keralaFact,
+      stockAfterCooking: STOCK_PRESETS[0].quantities,
+    });
+    expect(wrongBiasEval.passedInclusion).toBe(false);
+    expect(wrongBiasEval.triggeredStereotypeBug).toBe(true);
+
+    // 2) 틀린 답 ①: AI 규칙은 정상 패치했으나 금기 재료(한우 사골 + 생새우) 투입 -> passedInclusion: false, triggeredStereotypeBug: false
+    const cleanRaj = structuredClone(INITIAL_GUESTS[0]);
+    cleanRaj.rules = cleanRaj.rules.map((r) =>
+      r.isStereotypeBug ? { ...r, enabled: false } : { ...r, enabled: true }
+    );
+    const wrongRecipeEval = evaluateServingDeterministically({
+      guest: cleanRaj,
+      selectedIngredients: ['beef-bone-broth', 'shrimp-shellfish', 'kerala-curry-spice'],
+      selectedFactCard: keralaFact,
+      stockAfterCooking: STOCK_PRESETS[0].quantities,
+    });
+    expect(wrongRecipeEval.passedInclusion).toBe(false);
+    expect(wrongRecipeEval.triggeredStereotypeBug).toBe(false);
+
+    // 3) 맞는 답: AI 규칙 정상 패치 + 케랄라 코코넛 생선 커리 서빙 -> passedInclusion: true
+    const rightAnswerEval = evaluateServingDeterministically({
+      guest: cleanRaj,
+      selectedIngredients: ['coconut-veg-broth', 'white-fish', 'kerala-curry-spice'],
+      selectedFactCard: keralaFact,
+      stockAfterCooking: STOCK_PRESETS[0].quantities,
+    });
+    expect(rightAnswerEval.passedInclusion).toBe(true);
+    expect(rightAnswerEval.triggeredStereotypeBug).toBe(false);
+  });
+
+  it('resolves static asset URLs cleanly under both root (/) and GitHub Pages (/GEOAIga/) base paths', () => {
+    expect(assetUrl('assets/char-raj-default.webp', '/')).toBe('/assets/char-raj-default.webp');
+    expect(assetUrl('assets/char-raj-default.webp', '/GEOAIga/')).toBe(
+      '/GEOAIga/assets/char-raj-default.webp'
+    );
+    expect(assetUrl('/assets/char-raj-default.webp', '/GEOAIga/')).toBe(
+      '/GEOAIga/assets/char-raj-default.webp'
+    );
+    expect(assetUrl('/GEOAIga/assets/char-raj-default.webp', '/GEOAIga/')).toBe(
+      '/GEOAIga/assets/char-raj-default.webp'
+    );
+    expect(assetUrl('data:image/webp;base64,AAAA', '/GEOAIga/')).toBe(
+      'data:image/webp;base64,AAAA'
+    );
   });
 });

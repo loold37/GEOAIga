@@ -8,6 +8,7 @@ import type {
   StudentRoleId,
   TeacherFlagItem,
 } from '../types/game';
+import { assetUrl } from '../utils/assetUrl';
 
 export const ROLE_DEFINITIONS: Record<
   StudentRoleId,
@@ -321,9 +322,9 @@ export const INITIAL_GUESTS: GuestPersona[] = [
     iataMealNote: '기내식 VGML(순수채식) 오배정으로 식사 못 함',
     targetHypothesis: 'A',
     sprites: {
-      default: '/assets/char-raj-default.webp',
-      happy: '/assets/char-raj-happy.webp',
-      troubled: '/assets/char-raj-troubled.webp',
+      default: assetUrl('assets/char-raj-default.webp'),
+      happy: assetUrl('assets/char-raj-happy.webp'),
+      troubled: assetUrl('assets/char-raj-troubled.webp'),
     },
     fixedGeoFacts: [
       '출발지 코치(COK)는 아라비아해와 맞닿은 인도 남서부 케랄라 해안 도시다.',
@@ -421,9 +422,9 @@ export const INITIAL_GUESTS: GuestPersona[] = [
     iataMealNote: '직전 항공편 변경으로 MOML(할랄식) 사전 신청 누락',
     targetHypothesis: 'B',
     sprites: {
-      default: '/assets/char-adam-default.webp',
-      happy: '/assets/char-adam-happy.webp',
-      troubled: '/assets/char-adam-troubled.webp',
+      default: assetUrl('assets/char-adam-default.webp'),
+      happy: assetUrl('assets/char-adam-happy.webp'),
+      troubled: assetUrl('assets/char-adam-troubled.webp'),
     },
     fixedGeoFacts: [
       '출생·국적은 영국 런던(GBR)이나 파키스탄 이주 2세대 무슬림 가정에서 자랐다.',
@@ -512,9 +513,9 @@ export const INITIAL_GUESTS: GuestPersona[] = [
     iataMealNote: '현장 환승 식사 (잔반 제로 캠페인 참여 중)',
     targetHypothesis: 'C',
     sprites: {
-      default: '/assets/char-surin-default.webp',
-      happy: '/assets/char-surin-happy.webp',
-      troubled: '/assets/char-surin-troubled.webp',
+      default: assetUrl('assets/char-surin-default.webp'),
+      happy: assetUrl('assets/char-surin-happy.webp'),
+      troubled: assetUrl('assets/char-surin-troubled.webp'),
     },
     fixedGeoFacts: [
       '페낭 해협 지역은 말레이·화교·인도 식문화가 융합된 동남아 대표 미식 교차점이다.',

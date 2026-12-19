@@ -10,10 +10,13 @@ export const ReceiptModal: React.FC = () => {
     activeGuest,
     guests,
     geoFacts,
+    activeMainTab,
     dismissLatestReceipt,
     selectGuest,
     setActiveScene,
     setActiveMainTab,
+    setDemoStep,
+    applyDemoPreset,
   } = useGameStore();
 
   if (!latestReceipt) return null;
@@ -55,10 +58,16 @@ export const ReceiptModal: React.FC = () => {
                   className={`animate-stamp-slam rounded-lg border-2 px-2.5 py-0.5 font-jua text-xs ${
                     latestReceipt.passedInclusion
                       ? 'border-[#2f6f3e] bg-[#e5f5e8] text-[#2f6f3e]'
-                      : 'border-[#b93829] bg-[#fde8e4] text-[#b93829]'
+                      : latestReceipt.triggeredStereotypeBug
+                        ? 'border-[#c26a1b] bg-[#fff0c7] text-[#9b3d12]'
+                        : 'border-[#b93829] bg-[#fde8e4] text-[#b93829]'
                   }`}
                 >
-                  {latestReceipt.passedInclusion ? '포용 성공!' : '식탁 배제 발생'}
+                  {latestReceipt.passedInclusion
+                    ? '맞는 답 · 포용 성공!'
+                    : latestReceipt.triggeredStereotypeBug
+                      ? '틀린 답 · AI 국가 편향 오판'
+                      : '틀린 답 · 개인 금기 위반'}
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed font-bold text-[#4a2e1b]">
@@ -158,36 +167,79 @@ export const ReceiptModal: React.FC = () => {
         </div>
 
         {/* 하단 액션 버튼 */}
-        <div className="mt-3 flex gap-2 pt-1">
-          <button
-            type="button"
-            onClick={dismissLatestReceipt}
-            className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
-          >
-            다시 조리하기
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              dismissLatestReceipt();
-              selectGuest(nextGuest.id);
-              setActiveScene('counter');
-            }}
-            className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
-          >
-            다음 손님 ({nextGuest.nameKo}) →
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              dismissLatestReceipt();
-              setActiveMainTab('design');
-            }}
-            className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#d96b43] px-3.5 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
-          >
-            설계 대시보드 ↗
-          </button>
-        </div>
+        {activeMainTab === 'demo' ? (
+          <div className="mt-3 flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={dismissLatestReceipt}
+              className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
+            >
+              주방으로 돌아가기
+            </button>
+            {!latestReceipt.passedInclusion && latestReceipt.triggeredStereotypeBug ? (
+              <button
+                type="button"
+                onClick={() => {
+                  dismissLatestReceipt();
+                  setDemoStep('design');
+                }}
+                className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#f7d479] py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
+              >
+                ① AI 규칙 수정하러 가기 →
+              </button>
+            ) : !latestReceipt.passedInclusion ? (
+              <button
+                type="button"
+                onClick={() => applyDemoPreset('right-answer')}
+                className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+              >
+                맞는 답 레시피 바로 담기 →
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  dismissLatestReceipt();
+                  setActiveScene('counter');
+                }}
+                className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+              >
+                카운터 손님 미소 확인 →
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={dismissLatestReceipt}
+              className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#fcf4e4] py-2 font-jua text-xs text-[#4a2e1b] shadow-[0_3px_0_#4a2e1b]"
+            >
+              다시 조리하기
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                dismissLatestReceipt();
+                selectGuest(nextGuest.id);
+                setActiveScene('counter');
+              }}
+              className="juice-btn flex-1 rounded-xl border-2 border-[#4a2e1b] bg-[#5e8c52] py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+            >
+              다음 손님 ({nextGuest.nameKo}) →
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                dismissLatestReceipt();
+                setActiveMainTab('design');
+              }}
+              className="juice-btn rounded-xl border-2 border-[#4a2e1b] bg-[#d96b43] px-3.5 py-2 font-jua text-xs text-[#fcf4e4] shadow-[0_3px_0_#4a2e1b]"
+            >
+              설계 대시보드 ↗
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

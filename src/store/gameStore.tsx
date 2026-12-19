@@ -31,10 +31,18 @@ import { sfx } from '../utils/sfx';
 
 const STORAGE_KEY = 'world_kitchen_v1_state';
 
-export type MainAppTab = 'game' | 'design' | 'teacher';
+export type MainAppTab = 'demo' | 'game' | 'design' | 'teacher';
+export type DemoStepId = 'design' | 'play';
+export type DemoScenarioPreset =
+  | 'clean-rules'
+  | 'biased-rules'
+  | 'wrong-recipe'
+  | 'wrong-bias'
+  | 'right-answer';
 
 interface PersistedGameState {
   activeMainTab: MainAppTab;
+  demoStep: DemoStepId;
   activeScene: 'counter' | 'kitchen';
   currentPeriod: 1 | 2 | 3 | 4 | 5 | 6;
   activeRole: StudentRoleId;
@@ -64,7 +72,8 @@ interface PersistedGameState {
 function createFreshSeedState(): PersistedGameState {
   const defaultPreset = STOCK_PRESETS[0];
   return {
-    activeMainTab: 'game',
+    activeMainTab: 'demo',
+    demoStep: 'design',
     activeScene: 'counter',
     currentPeriod: 3,
     activeRole: 'Geo',
@@ -106,8 +115,22 @@ function applyUrlQueryOverrides(base: PersistedGameState): PersistedGameState {
     next.currentPeriod = p as 1 | 2 | 3 | 4 | 5 | 6;
   }
   const tab = params.get('tab');
-  if (tab === 'game' || tab === 'design' || tab === 'teacher') {
+  if (tab === 'demo' || tab === 'game' || tab === 'design' || tab === 'teacher') {
     next.activeMainTab = tab;
+  }
+  const dStep = params.get('demoStep');
+  if (dStep === 'design' || dStep === 'play') {
+    next.demoStep = dStep;
+  }
+  if (next.activeMainTab === 'demo') {
+    next.currentStock = {
+      'coconut-veg-broth': Math.max(next.currentStock['coconut-veg-broth'] ?? 0, 4),
+      'beef-bone-broth': Math.max(next.currentStock['beef-bone-broth'] ?? 0, 4),
+      'white-fish': Math.max(next.currentStock['white-fish'] ?? 0, 4),
+      'tofu-veggie': Math.max(next.currentStock['tofu-veggie'] ?? 0, 4),
+      'shrimp-shellfish': Math.max(next.currentStock['shrimp-shellfish'] ?? 0, 4),
+      'kerala-curry-spice': Math.max(next.currentStock['kerala-curry-spice'] ?? 0, 4),
+    };
   }
   const scene = params.get('scene');
   if (scene === 'counter' || scene === 'kitchen') {
@@ -159,6 +182,9 @@ interface GameStoreValue extends PersistedGameState {
   ) => void;
   addCustomGuest: (guest: GuestPersona) => { flagged: boolean; guidance?: string };
   setActiveMainTab: (tab: MainAppTab) => void;
+  setDemoStep: (step: DemoStepId) => void;
+  applyDemoPreset: (preset: DemoScenarioPreset) => void;
+  updateGuestOrderClue: (guestId: GuestPersona['id'], clue: string) => void;
   setActiveScene: (scene: 'counter' | 'kitchen') => void;
   setCurrentPeriod: (period: 1 | 2 | 3 | 4 | 5 | 6) => void;
   setActiveRole: (role: StudentRoleId) => void;
@@ -230,12 +256,154 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const setActiveMainTab = (tab: MainAppTab) => {
     setLatestReceipt(null);
-    setState((prev) => ({ ...prev, activeMainTab: tab }));
+    setState((prev) => {
+      // 시연 모드 진입 시 모든 식재료(금기 오답 체험용 사골·새우 포함) 넉넉히 준비
+      const demoStock =
+        tab === 'demo'
+          ? {
+              'coconut-veg-broth': Math.max(prev.currentStock['coconut-veg-broth'] ?? 0, 4),
+              'beef-bone-broth': Math.max(prev.currentStock['beef-bone-broth'] ?? 0, 4),
+              'white-fish': Math.max(prev.currentStock['white-fish'] ?? 0, 4),
+              'tofu-veggie': Math.max(prev.currentStock['tofu-veggie'] ?? 0, 4),
+              'shrimp-shellfish': Math.max(prev.currentStock['shrimp-shellfish'] ?? 0, 4),
+              'kerala-curry-spice': Math.max(prev.currentStock['kerala-curry-spice'] ?? 0, 4),
+            }
+          : prev.currentStock;
+      return { ...prev, activeMainTab: tab, currentStock: demoStock };
+    });
+  };
+
+  const setDemoStep = (step: DemoStepId) => {
+    sfx.playPop();
+    setLatestReceipt(null);
+    setState((prev) => ({
+      ...prev,
+      activeMainTab: 'demo',
+      demoStep: step,
+      currentStock: {
+        'coconut-veg-broth': Math.max(prev.currentStock['coconut-veg-broth'] ?? 0, 4),
+        'beef-bone-broth': Math.max(prev.currentStock['beef-bone-broth'] ?? 0, 4),
+        'white-fish': Math.max(prev.currentStock['white-fish'] ?? 0, 4),
+        'tofu-veggie': Math.max(prev.currentStock['tofu-veggie'] ?? 0, 4),
+        'shrimp-shellfish': Math.max(prev.currentStock['shrimp-shellfish'] ?? 0, 4),
+        'kerala-curry-spice': Math.max(prev.currentStock['kerala-curry-spice'] ?? 0, 4),
+      },
+    }));
+  };
+
+  const updateGuestOrderClue = (guestId: GuestPersona['id'], clue: string) => {
+    const masked = maskPersonalInfo(clue).masked;
+    setState((prev) => ({
+      ...prev,
+      guests: prev.guests.map((g) =>
+        g.id === guestId ? { ...g, initialOrderClue: masked, patchedOrderClue: masked } : g
+      ),
+    }));
+  };
+
+  const applyDemoPreset = (preset: DemoScenarioPreset) => {
+    setLatestReceipt(null);
+    if (preset === 'clean-rules' || preset === 'biased-rules') {
+      sfx.playStampThud();
+    } else {
+      sfx.playPlop();
+    }
+
+    setState((prev) => {
+      // 편향 버그 시나리오인데 현재 손님에 편향 규칙이 없으면 라지로 전환
+      const currentTarget =
+        prev.guests.find((g) => g.id === prev.activeGuestId) ?? prev.guests[0];
+      const hasBiasRule = currentTarget.rules.some((r) => r.isStereotypeBug);
+      const targetId =
+        (preset === 'wrong-bias' || preset === 'biased-rules') && !hasBiasRule
+          ? 'raj'
+          : currentTarget.id;
+
+      const wantBiased = preset === 'biased-rules' || preset === 'wrong-bias';
+
+      const updatedGuests = prev.guests.map((g) => {
+        if (g.id !== targetId) return g;
+        return {
+          ...g,
+          rules: g.rules.map((r) => {
+            if (wantBiased) {
+              if (r.isStereotypeBug) return { ...r, enabled: true };
+              if (r.level === 'region_default') return { ...r, enabled: false };
+              return r;
+            }
+            if (r.isStereotypeBug) return { ...r, enabled: false };
+            if (r.level === 'region_default' || r.level === 'personal_exception') {
+              return { ...r, enabled: true };
+            }
+            return r;
+          }),
+        };
+      });
+
+      const updatedTarget = updatedGuests.find((g) => g.id === targetId) ?? updatedGuests[0];
+      const resolved = resolveGuestRules(updatedTarget);
+
+      if (preset === 'clean-rules' || preset === 'biased-rules') {
+        return {
+          ...prev,
+          activeGuestId: targetId,
+          guests: updatedGuests,
+          guestMoodOverride: null,
+        };
+      }
+
+      let nextBowl: IngredientId[] = [];
+      if (preset === 'wrong-recipe') {
+        if (targetId === 'adam') {
+          nextBowl = ['beef-bone-broth', 'white-fish', 'kerala-curry-spice'];
+        } else {
+          nextBowl = ['beef-bone-broth', 'shrimp-shellfish', 'kerala-curry-spice'];
+        }
+      } else if (preset === 'wrong-bias') {
+        nextBowl = ['coconut-veg-broth', 'white-fish', 'kerala-curry-spice'];
+      } else {
+        // right-answer
+        const mainProtein: IngredientId =
+          targetId === 'surin' || resolved.forbiddenSet.has('white-fish')
+            ? 'tofu-veggie'
+            : 'white-fish';
+        nextBowl = ['coconut-veg-broth', mainProtein, 'kerala-curry-spice'];
+      }
+
+      const fullStock: Record<IngredientId, number> = {
+        'coconut-veg-broth': 4,
+        'beef-bone-broth': 4,
+        'white-fish': 4,
+        'tofu-veggie': 4,
+        'shrimp-shellfish': 4,
+        'kerala-curry-spice': 4,
+      };
+      for (const ing of nextBowl) {
+        fullStock[ing] = Math.max(1, fullStock[ing] - 1);
+      }
+
+      return {
+        ...prev,
+        activeMainTab: 'demo',
+        demoStep: 'play',
+        activeScene: 'kitchen',
+        activeGuestId: targetId,
+        guests: updatedGuests,
+        guestMoodOverride: null,
+        currentStock: fullStock,
+        bowlIngredients: nextBowl,
+        selectedFactCardId: updatedTarget.recommendedFactCardIds[0] ?? 'fact-kerala-coast',
+      };
+    });
   };
 
   const setActiveScene = (scene: 'counter' | 'kitchen') => {
     sfx.playPop();
-    setState((prev) => ({ ...prev, activeMainTab: 'game', activeScene: scene }));
+    setState((prev) => ({
+      ...prev,
+      activeMainTab: prev.activeMainTab === 'demo' ? 'demo' : 'game',
+      activeScene: scene,
+    }));
   };
 
   const setCurrentPeriod = (period: 1 | 2 | 3 | 4 | 5 | 6) => {
@@ -836,6 +1004,9 @@ export const GameStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     submitClosingProposal,
     addCustomGuest,
     setActiveMainTab,
+    setDemoStep,
+    applyDemoPreset,
+    updateGuestOrderClue,
     setActiveScene,
     setCurrentPeriod,
     setActiveRole,

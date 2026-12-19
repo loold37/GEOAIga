@@ -1,6 +1,7 @@
 import React from 'react';
 import { resolveGuestRules } from '../../engine/ruleEngine';
 import { useGameStore } from '../../store/gameStore';
+import { assetUrl } from '../../utils/assetUrl';
 import { CutoutImage } from '../common/CutoutImage';
 
 export const Period4TimeoutModal: React.FC = () => {
@@ -24,7 +25,7 @@ export const Period4TimeoutModal: React.FC = () => {
           <div className="flex items-center gap-3.5">
             <div className="h-14 w-14 shrink-0 rounded-2xl border-2 border-[#4a2e1b] bg-[#fcf4e4] p-1.5 shadow-[0_2.5px_0_#4a2e1b]">
               <CutoutImage
-                src="/assets/prop-whistle-timer.webp"
+                src={assetUrl('assets/prop-whistle-timer.webp')}
                 alt="타임아웃 호루라기"
                 className="h-full w-full object-contain"
               />
